@@ -176,7 +176,7 @@ export function AdminProductForm({
         CUIDADOS (OPCIONAL)
         <textarea name="care" defaultValue={product?.care ?? ""} maxLength={1000} />
       </label>
-      <div className="admin-inline">
+      <div className="admin-inline admin-price-stock">
         <label>
           PRECIO (ARS)
           <input name="price" type="number" inputMode="decimal" min="0.01" step="0.01" value={price} onChange={(event) => setPrice(event.target.value)} required />
@@ -204,6 +204,7 @@ export function AdminProductForm({
         VARIANTES Y STOCK (UNA POR LÍNEA: “TALLE M: 2”)
         <textarea value={variantsText} onChange={(event) => setVariantsText(event.target.value)} placeholder={"S: 1\nM: 2\nL: 0"} />
       </label>
+      <p className="admin-hint">Si cargás variantes, la disponibilidad se calcula sumando el stock de cada una. Si no, se usa el stock general.</p>
       {variants === null && <p className="admin-message admin-error" role="alert">Usá el formato “Nombre: cantidad”, sin repetir nombres, hasta 30 variantes.</p>}
       <div className="admin-inline">
         <label><input type="checkbox" name="published" defaultChecked={product?.published ?? false} /> PUBLICAR</label>
