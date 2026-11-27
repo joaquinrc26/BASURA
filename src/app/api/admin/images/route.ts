@@ -47,7 +47,7 @@ export async function POST(request: Request) {
   }
   const file = form.get("file");
   const purpose = form.get("purpose");
-  if (purpose !== null && purpose !== "gallery") {
+  if (purpose !== null && purpose !== "gallery" && purpose !== "first-show") {
     return NextResponse.json({ error: "Destino de imagen inválido." }, { status: 400 });
   }
   if (!(file instanceof File)) return NextResponse.json({ error: "Elegí una imagen." }, { status: 400 });
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
     const uploaded = await new Promise<{ secure_url: string; public_id: string }>((resolve, reject) => {
       cloudinary.uploader.upload_stream(
         {
-          folder: purpose === "gallery" ? "basura/galeria" : "basura/productos",
+          folder: purpose === "gallery" ? "basura/galeria" : purpose === "first-show" ? "basura/primer-desfile" : "basura/productos",
           public_id: randomUUID(),
           resource_type: "image",
           overwrite: false,
@@ -107,7 +107,7 @@ export async function DELETE(request: Request) {
   const publicId = body && typeof body === "object" && "publicId" in body && typeof body.publicId === "string"
     ? body.publicId
     : "";
-  if (!/^basura\/(productos|galeria)\/[a-f0-9-]{36}$/.test(publicId)) {
+  if (!/^basura\/(productos|galeria|primer-desfile)\/[a-f0-9-]{36}$/.test(publicId)) {
     return NextResponse.json({ error: "Identificador de imagen inválido." }, { status: 400 });
   }
 

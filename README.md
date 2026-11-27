@@ -113,6 +113,8 @@ Al crear o editar una prenda, elegí su cápsula en el formulario. Podés subir 
 
 Para la selección semanal de portada, marcá «Destacar en la selección semanal» en cada prenda y publicala. La selección permanece hasta que el equipo la modifique; no cambia automáticamente. En «Galería» del taller se pueden subir, describir, ordenar y quitar hasta 30 fotos y editar el título y la descripción. Guardar publica los cambios; los archivos quitados se eliminan de Cloudinary después de guardar.
 
+En «Primer desfile» del taller se administra una galería independiente para la página «BASURA es movimiento»: hasta 30 fotos, su orden, título y descripción general. Las fotos se muestran antes de La Plata Sports, hasta tres por fila; guardá el formulario para publicar los cambios.
+
 En “Textos y tipografía” se puede previsualizar y seleccionar una fuente para todos los títulos. La fuente del cuerpo no cambia. Guardar aplica la selección junto con los textos del formulario. Las fuentes disponibles se sirven desde la aplicación; Brunson no está incluida porque su versión de prueba es solo para uso personal y requiere licencia comercial para la tienda.
 
 Al finalizar la compra, un endpoint del servidor vuelve a leer los productos publicados, precios y stock. Solo después construye el mensaje que abre `wa.me`. El enlace no significa que el cliente haya enviado el mensaje ni que BASURA haya confirmado disponibilidad, pago, envío o venta. El stock no se descuenta al abrir WhatsApp.

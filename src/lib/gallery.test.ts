@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultGallery, gallerySchema } from "./gallery";
+import { defaultFirstShowGallery, defaultGallery, firstShowGallerySchema, gallerySchema } from "./gallery";
 
 describe("editorial gallery", () => {
   const image = {
@@ -19,5 +19,14 @@ describe("editorial gallery", () => {
       ...defaultGallery,
       images: [{ ...image, publicId: image.publicId.replace("galeria", "productos") }],
     }).success).toBe(false);
+  });
+
+  it("keeps the first-show photos separate from the main gallery", () => {
+    const showImage = { ...image, publicId: image.publicId.replace("galeria", "primer-desfile") };
+    expect(firstShowGallerySchema.safeParse(defaultFirstShowGallery).success).toBe(true);
+    expect(firstShowGallerySchema.safeParse({ ...defaultFirstShowGallery, images: [showImage] }).success).toBe(true);
+    expect(firstShowGallerySchema.safeParse({ ...defaultFirstShowGallery, images: [image] }).success).toBe(false);
+    expect(gallerySchema.safeParse({ ...defaultGallery, images: [showImage] }).success).toBe(false);
+    expect(firstShowGallerySchema.safeParse({ ...defaultFirstShowGallery, images: [showImage, showImage] }).success).toBe(false);
   });
 });

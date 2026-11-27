@@ -1,14 +1,14 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { saveGallery, type AdminState } from "@/lib/admin-actions";
+import { saveFirstShowGallery, saveGallery, type AdminState } from "@/lib/admin-actions";
 import type { Gallery } from "@/lib/gallery";
 
 type ImageDraft = Gallery["images"][number];
 const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
 
-export function AdminGalleryForm({ gallery }: { gallery: Gallery }) {
-  const [state, action, pending] = useActionState(saveGallery, {} satisfies AdminState);
+export function AdminGalleryForm({ gallery, kind = "gallery" }: { gallery: Gallery; kind?: "gallery" | "first-show" }) {
+  const [state, action, pending] = useActionState(kind === "first-show" ? saveFirstShowGallery : saveGallery, {} satisfies AdminState);
   const [images, setImages] = useState<ImageDraft[]>(gallery.images);
   const [title, setTitle] = useState(gallery.title);
   const [description, setDescription] = useState(gallery.description);
@@ -38,7 +38,7 @@ export function AdminGalleryForm({ gallery }: { gallery: Gallery }) {
       for (const file of selected) {
         const body = new FormData();
         body.append("file", file);
-        body.append("purpose", "gallery");
+        body.append("purpose", kind);
         const response = await fetch("/api/admin/images", { method: "POST", body });
         const result: unknown = await response.json();
         if (!response.ok || !result || typeof result !== "object" || !("url" in result) ||

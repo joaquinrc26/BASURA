@@ -55,12 +55,13 @@ export default async function AdminPage({ searchParams }: Props) {
     return <section className="wrap admin-shell"><div className="admin-error-box">La sesión está activa, pero falta configurar Neon con DATABASE_URL.</div></section>;
   }
 
-  const [{ edit }, products, categories, siteContent, gallery] = await Promise.all([
+  const [{ edit }, products, categories, siteContent, gallery, firstShowGallery] = await Promise.all([
     searchParams,
     prisma.product.findMany({ include: productDetails, orderBy: { updatedAt: "desc" } }),
     prisma.category.findMany({ orderBy: { name: "asc" } }),
     getSiteContent(),
     getGallery(),
+    getGallery("first-show"),
   ]);
   const selected = edit ? products.find((product) => product.id === edit) ?? null : null;
   const publishedCount = products.filter((product) => product.published).length;
@@ -93,6 +94,7 @@ export default async function AdminPage({ searchParams }: Props) {
           <a href="#categories"><strong>03 / CATEGORÍAS</strong><span>Ordenar el catálogo</span></a>
           <a href="#site-copy"><strong>04 / TEXTOS Y TIPOGRAFÍA</strong><span>Editar títulos, fuente y descripciones</span></a>
           <a href="#gallery"><strong>05 / GALERÍA</strong><span>Cargar y organizar fotos</span></a>
+          <a href="#first-show"><strong>06 / PRIMER DESFILE</strong><span>Editar fotos y descripción</span></a>
         </nav>
 
         <section id="product-form" className="admin-section">
@@ -140,6 +142,12 @@ export default async function AdminPage({ searchParams }: Props) {
           <p className="eyebrow">ARCHIVO VISUAL / SIN TOCAR EL CÓDIGO</p>
           <h2>GALERÍA DE FOTOS.</h2>
           <AdminGalleryForm gallery={gallery} />
+        </section>
+        <section className="admin-list" id="first-show">
+          <p className="eyebrow">EL MOVIMIENTO / HISTORIA</p>
+          <h2>PRIMER DESFILE.</h2>
+          <p className="admin-hint">Editá el título, las fotos y la descripción que aparecen antes de La Plata Sports.</p>
+          <AdminGalleryForm gallery={firstShowGallery} kind="first-show" />
         </section>
         <p className="admin-hint">Los pedidos se coordinan por WhatsApp. Este panel no procesa pagos ni reserva stock.</p>
         <Link href="/" className="text-link">VOLVER A LA TIENDA ↗</Link>

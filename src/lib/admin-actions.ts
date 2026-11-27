@@ -11,7 +11,7 @@ import { prisma } from "@/lib/db";
 import { slugify } from "@/lib/format";
 import { deleteCloudinaryImages } from "@/lib/cloudinary";
 import { siteContentSchema } from "@/lib/site-content";
-import { gallerySchema } from "@/lib/gallery";
+import { firstShowGallerySchema, gallerySchema } from "@/lib/gallery";
 import { getGallery } from "@/lib/gallery-data";
 
 export type LoginState = { error?: string };
@@ -334,6 +334,14 @@ export async function saveSiteContent(_: AdminState, formData: FormData): Promis
 }
 
 export async function saveGallery(_: AdminState, formData: FormData): Promise<AdminState> {
+  return saveEditorialGallery("gallery", formData);
+}
+
+export async function saveFirstShowGallery(_: AdminState, formData: FormData): Promise<AdminState> {
+  return saveEditorialGallery("first-show", formData);
+}
+
+async function saveEditorialGallery(kind: "gallery" | "first-show", formData: FormData): Promise<AdminState> {
   await requireAdmin();
   let images: unknown;
   try {
@@ -341,7 +349,7 @@ export async function saveGallery(_: AdminState, formData: FormData): Promise<Ad
   } catch {
     return { error: "No se pudieron leer las fotos. Revisá el formulario." };
   }
-  const parsed = gallerySchema.safeParse({
+  const parsed = (kind === "first-show" ? firstShowGallerySchema : gallerySchema).safeParse({
     title: formString(formData, "title"),
     description: formString(formData, "description"),
     images,
@@ -355,10 +363,10 @@ export async function saveGallery(_: AdminState, formData: FormData): Promise<Ad
 
   let previousIds: string[];
   try {
-    previousIds = (await getGallery()).images.map((image) => image.publicId);
+    previousIds = (await getGallery(kind)).images.map((image) => image.publicId);
     await prisma.siteContent.upsert({
-      where: { id: "gallery" },
-      create: { id: "gallery", content: parsed.data },
+      where: { id: kind },
+      create: { id: kind, content: parsed.data },
       update: { content: parsed.data },
     });
   } catch (error) {
@@ -374,7 +382,7 @@ export async function saveGallery(_: AdminState, formData: FormData): Promise<Ad
     console.error("Gallery saved, but removed images could not be deleted.", error);
     warning = "La galería se guardó, pero algunas fotos anteriores no pudieron eliminarse de Cloudinary.";
   }
-  revalidatePath("/galeria");
+  revalidatePath(kind === "first-show" ? "/basura-es-movimiento" : "/galeria");
   revalidatePath("/admin");
   return { success: "Galería guardada.", warning, savedImageIds };
 }

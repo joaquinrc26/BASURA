@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getInstagramUrl, getWhatsAppContactUrl } from "@/lib/social";
 import { SportsPhotoStrip } from "@/components/sports-photo-strip";
 import { getSiteContent } from "@/lib/site-content-data";
+import { getGallery } from "@/lib/gallery-data";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 export default async function MovementPage() {
   const instagramUrl = getInstagramUrl();
   const whatsappUrl = getWhatsAppContactUrl("Hola, BASURA. Quiero conocer más del movimiento.");
-  const content = await getSiteContent();
+  const [content, firstShow] = await Promise.all([getSiteContent(), getGallery("first-show")]);
   return (
     <article className="wrap editorial-page">
       <p className="eyebrow">{content.movementEyebrow}</p>
@@ -34,6 +35,20 @@ export default async function MovementPage() {
         <p className="eyebrow">{content.processEyebrow}</p>
         <h2>{content.processTitle}</h2>
         <p className="detail-copy">{content.processDescription}</p>
+      </section>
+      <section className="editorial-section">
+        <h2>{firstShow.title}</h2>
+        {firstShow.images.length > 0 ? (
+          <div className="first-show-gallery">
+            {firstShow.images.map((image) => (
+              <figure key={image.publicId}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={image.url} alt={image.alt} loading="lazy" />
+              </figure>
+            ))}
+          </div>
+        ) : <p>Pronto compartiremos fotos del primer desfile.</p>}
+        {firstShow.description && <p className="detail-copy first-show-description">{firstShow.description}</p>}
       </section>
       <section className="editorial-section">
         <p className="eyebrow">{content.recognitionEyebrow}</p>
