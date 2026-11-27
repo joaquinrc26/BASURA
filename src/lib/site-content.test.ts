@@ -31,4 +31,14 @@ describe("editable site content", () => {
     expect(() => parseSiteContent({ catalogTitle: "" })).toThrow();
     expect(() => parseSiteContent(null)).toThrow();
   });
+
+  it("preserves old content and supplies a default title font", () => {
+    const { titleFont, ...oldContent } = defaultSiteContent;
+    expect(parseSiteContent(oldContent).titleFont).toBe(titleFont);
+  });
+
+  it("accepts only supported title fonts", () => {
+    expect(siteContentSchema.safeParse({ ...defaultSiteContent, titleFont: "rubik-dirt" }).success).toBe(true);
+    expect(siteContentSchema.safeParse({ ...defaultSiteContent, titleFont: "unknown" }).success).toBe(false);
+  });
 });

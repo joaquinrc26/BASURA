@@ -110,6 +110,8 @@ Si se quita una foto existente del formulario, su eliminación en Cloudinary se 
 
 Al crear o editar una prenda, elegí su cápsula en el formulario. Podés subir hasta cinco fotos, ordenarlas y quitar o reemplazar las existentes; guardá la prenda para confirmar los cambios. Los títulos y descripciones de ambas cápsulas se editan en “Textos del sitio”.
 
+En “Textos y tipografía” se puede previsualizar y seleccionar una fuente para todos los títulos. La fuente del cuerpo no cambia. Guardar aplica la selección junto con los textos del formulario. Las fuentes disponibles se sirven desde la aplicación; Brunson no está incluida porque su versión de prueba es solo para uso personal y requiere licencia comercial para la tienda.
+
 Al finalizar la compra, un endpoint del servidor vuelve a leer los productos publicados, precios y stock. Solo después construye el mensaje que abre `wa.me`. El enlace no significa que el cliente haya enviado el mensaje ni que BASURA haya confirmado disponibilidad, pago, envío o venta. El stock no se descuenta al abrir WhatsApp.
 
 ## Pruebas y validaciones

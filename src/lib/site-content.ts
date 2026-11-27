@@ -1,6 +1,8 @@
 import { z } from "zod";
+import { titleFontSchema } from "./title-fonts";
 
 export const siteContentSchema = z.object({
+  titleFont: titleFontSchema,
   homeOverline: z.string().trim().min(2).max(160),
   homeTagline: z.string().trim().min(2).max(250),
   homeButton: z.string().trim().min(2).max(100),
@@ -39,6 +41,7 @@ export const siteContentSchema = z.object({
 export type SiteContent = z.infer<typeof siteContentSchema>;
 
 export const defaultSiteContent: SiteContent = {
+  titleFont: "bebas-neue",
   homeOverline: "PROHIBIDO ARROJAR",
   homeTagline: "Ropa rescatada.\nHistorias que vuelven.",
   homeButton: "EXPLORAR EMPARCHADAS",

@@ -8,10 +8,21 @@
   --teal: #00c4b4;
   --muted: #55524c;
   --line: rgba(10, 10, 10, .28);
-  --display: var(--font-display), Impact, "Arial Black", sans-serif;
+  --display: var(--font-bebas), Impact, "Arial Black", sans-serif;
   --mono: var(--font-mono), "Courier New", Courier, monospace;
   --body: var(--font-body), Arial, Helvetica, sans-serif;
 }
+html[data-title-font="anton"] { --display: var(--font-anton), Impact, sans-serif; }
+html[data-title-font="oswald"] { --display: var(--font-oswald), Impact, sans-serif; }
+html[data-title-font="archivo-black"] { --display: var(--font-archivo-black), Impact, sans-serif; }
+html[data-title-font="rubik-dirt"] { --display: var(--font-rubik-dirt), Impact, sans-serif; }
+html[data-title-font="permanent-marker"] { --display: var(--font-marker), Impact, sans-serif; }
+.font-preview[data-font="bebas-neue"] { font-family: var(--font-bebas), Impact, sans-serif; }
+.font-preview[data-font="anton"] { font-family: var(--font-anton), Impact, sans-serif; }
+.font-preview[data-font="oswald"] { font-family: var(--font-oswald), Impact, sans-serif; }
+.font-preview[data-font="archivo-black"] { font-family: var(--font-archivo-black), Impact, sans-serif; }
+.font-preview[data-font="rubik-dirt"] { font-family: var(--font-rubik-dirt), Impact, sans-serif; }
+.font-preview[data-font="permanent-marker"] { font-family: var(--font-marker), Impact, sans-serif; }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -245,6 +256,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .admin-content-group { display: grid; gap: 14px; margin: 14px 0; padding: 18px; border: 1px solid var(--line); }
 .admin-content-group summary { width: fit-content; cursor: pointer; font: 900 27px/.9 var(--display); text-transform: uppercase; }
 .admin-content-group > .admin-hint { margin: -5px 0 4px; }
+.font-preview { overflow-wrap: anywhere; margin: 12px 0 0; font-size: clamp(32px, 7vw, 58px); line-height: 1.15; }
 .floating-social { position: fixed; z-index: 20; right: max(20px, calc((100vw - 1440px) / 2)); bottom: 22px; display: grid; gap: 10px; }
 .floating-social-link { display: grid; width: 54px; height: 54px; place-items: center; border: 1px solid var(--ink); border-radius: 50%; box-shadow: 3px 3px 0 var(--ink); transition: transform .15s ease; }
 .floating-social-link:hover { transform: translate(-2px, -2px); }
@@ -301,7 +313,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .sports-photo-strip figure:nth-child(2) { transform: translateY(10px) rotate(1deg); }
   .sports-photo-strip figcaption { padding: 7px 5px; font-size: 7px; }
   .manifesto-close { min-height: 360px; padding-block: 65px; }
-  .manifesto-close h2 { font-size: clamp(72px, 18vw, 140px); }
+  .manifesto-close h2 { font-size: clamp(36px, 10vw, 70px); overflow-wrap: anywhere; }
   .footer-inner { min-height: 190px; padding-block: 25px; display: grid; grid-template-columns: auto 1fr; }
   .footer-links { grid-column: 1/-1; }
   .footer-inner > span { justify-self: end; }
@@ -322,10 +334,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .hero-kicker { font-size: 9px; }
   .hero-wordmark { font-size: 13vw; }
   .hero-scribble { top: 42%; right: 12%; }
-  .section-heading { align-items: start; }
+  .section-heading { align-items: start; flex-wrap: wrap; }
   .section-heading .text-link { padding-top: 8px; }
-  .sports-content { grid-template-columns: 1fr; }
-  .sports-content h2 { font-size: 27vw; }
+  .sports-content { grid-template-columns: minmax(0, 1fr); }
+  .sports-content h2 { font-size: 17vw; overflow-wrap: anywhere; }
   .sports-copy { padding-top: 60px; }
   .upload-row { grid-template-columns: 55px 1fr auto; }
   .floating-social { right: 13px; bottom: 14px; gap: 8px; }

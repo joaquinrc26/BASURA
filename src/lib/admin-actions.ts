@@ -327,6 +327,7 @@ export async function saveSiteContent(_: AdminState, formData: FormData): Promis
   for (const path of ["/", "/emparchadas", "/prohibido-arrojar-basura", "/basura-es-movimiento", "/admin"]) {
     revalidatePath(path);
   }
+  revalidatePath("/", "layout");
   return { success: "Textos guardados. Ya están actualizados en el sitio." };
 }
 

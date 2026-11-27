@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { saveSiteContent, type AdminState } from "@/lib/admin-actions";
 import type { SiteContent } from "@/lib/site-content";
+import { titleFonts, titleFontSchema } from "@/lib/title-fonts";
 
 type Field = {
-  key: keyof SiteContent;
+  key: Exclude<keyof SiteContent, "titleFont">;
   label: string;
   multiline?: boolean;
   maxLength?: number;
@@ -73,9 +74,25 @@ const sections: { title: string; description: string; fields: Field[] }[] = [
 
 export function AdminSiteContentForm({ content }: { content: SiteContent }) {
   const [state, action, pending] = useActionState(saveSiteContent, {} satisfies AdminState);
+  const [titleFont, setTitleFont] = useState(content.titleFont);
 
   return (
     <form className="admin-form admin-content-form" action={action}>
+      <details className="admin-content-group" open>
+        <summary>Tipografía de títulos</summary>
+        <p className="admin-hint">Elegí una fuente para todos los títulos, incluido BASURA en la portada. El texto general conserva su tipografía.</p>
+        <label>
+          FUENTE
+          <select name="titleFont" value={titleFont} onChange={(event) => {
+            const parsed = titleFontSchema.safeParse(event.target.value);
+            if (parsed.success) setTitleFont(parsed.data);
+          }}>
+            {titleFonts.map((font) => <option key={font.value} value={font.value}>{font.label} — {font.style}</option>)}
+          </select>
+        </label>
+        <p className="admin-hint">Vista previa:</p>
+        <p className="font-preview" data-font={titleFont}>BASURA · EMPARCHADAS</p>
+      </details>
       {sections.map((section, index) => (
         <details className="admin-content-group" key={section.title} open={index === 0}>
           <summary>{section.title}</summary>
@@ -108,7 +125,7 @@ export function AdminSiteContentForm({ content }: { content: SiteContent }) {
       {state.success && <p className="admin-message admin-success" role="status">{state.success}</p>}
       <p className="admin-hint">Los cambios se guardan para todo el sitio y no modifican prendas ni fotos.</p>
       <button className="button button-ink" disabled={pending}>
-        {pending ? "GUARDANDO TEXTOS…" : "GUARDAR TEXTOS DEL SITIO"}
+        {pending ? "GUARDANDO…" : "GUARDAR TEXTOS Y TIPOGRAFÍA"}
       </button>
     </form>
   );

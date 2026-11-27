@@ -88,7 +88,7 @@ export default async function AdminPage({ searchParams }: Props) {
           <a href="#product-form"><strong>01 / PRENDAS</strong><span>Crear o editar una pieza</span></a>
           <a href="#inventory"><strong>02 / INVENTARIO</strong><span>Publicar, ocultar o revisar stock</span></a>
           <a href="#categories"><strong>03 / CATEGORÍAS</strong><span>Ordenar el catálogo</span></a>
-          <a href="#site-copy"><strong>04 / TEXTOS DEL SITIO</strong><span>Editar títulos y descripciones</span></a>
+          <a href="#site-copy"><strong>04 / TEXTOS Y TIPOGRAFÍA</strong><span>Editar títulos, fuente y descripciones</span></a>
         </nav>
 
         <section id="product-form" className="admin-section">
@@ -128,8 +128,8 @@ export default async function AdminPage({ searchParams }: Props) {
         </section>
         <section className="admin-list" id="site-copy">
           <p className="eyebrow">CONTENIDO / SIN TOCAR EL CÓDIGO</p>
-          <h2>TEXTOS DEL SITIO.</h2>
-          <p className="admin-hint">Cambiá títulos, bajadas y descripciones de cada página desde un solo lugar.</p>
+          <h2>TEXTOS Y TIPOGRAFÍA.</h2>
+          <p className="admin-hint">Cambiá la fuente de los títulos, bajadas y descripciones desde un solo lugar.</p>
           <AdminSiteContentForm content={siteContent} />
         </section>
         <p className="admin-hint">Los pedidos se coordinan por WhatsApp. Este panel no procesa pagos ni reserva stock.</p>
