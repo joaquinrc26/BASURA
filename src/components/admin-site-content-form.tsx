@@ -21,8 +21,8 @@ const sections: { title: string; description: string; fields: Field[] }[] = [
       { key: "homeTagline", label: "Bajada principal (podés separar líneas)", multiline: true, maxLength: 250 },
       { key: "manifestoEyebrow", label: "Rótulo del manifiesto" },
       { key: "manifestoText", label: "Manifiesto", multiline: true, maxLength: 2000 },
-      { key: "featuredEyebrow", label: "Rótulo de la selección semanal" },
-      { key: "featuredTitle", label: "Título de la selección semanal" },
+      { key: "weeklyEyebrow", label: "Rótulo de la selección semanal" },
+      { key: "weeklyTitle", label: "Título de la selección semanal" },
       { key: "sportsEyebrow", label: "Rótulo de La Plata Sports" },
       { key: "sportsTitle", label: "Título de La Plata Sports (podés separar líneas)", multiline: true, maxLength: 100 },
       { key: "sportsDescription", label: "Historia destacada", multiline: true },
@@ -78,6 +78,8 @@ export function AdminSiteContentForm({ content }: { content: SiteContent }) {
   return (
     <form className="admin-form admin-content-form" action={action}>
       <input type="hidden" name="homeButton" value={content.homeButton} />
+      <input type="hidden" name="featuredEyebrow" value={content.featuredEyebrow} />
+      <input type="hidden" name="featuredTitle" value={content.featuredTitle} />
       <details className="admin-content-group" open>
         <summary>Tipografía de títulos</summary>
         <p className="admin-hint">Elegí una fuente para todos los títulos, incluido BASURA en la portada. El texto general conserva su tipografía.</p>

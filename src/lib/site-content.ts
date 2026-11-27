@@ -10,6 +10,8 @@ export const siteContentSchema = z.object({
   manifestoText: z.string().trim().min(5).max(2000),
   featuredEyebrow: z.string().trim().min(2).max(160),
   featuredTitle: z.string().trim().min(2).max(100),
+  weeklyEyebrow: z.string().trim().min(2).max(160),
+  weeklyTitle: z.string().trim().min(2).max(100),
   sportsEyebrow: z.string().trim().min(2).max(160),
   sportsTitle: z.string().trim().min(2).max(100),
   sportsDescription: z.string().trim().min(5).max(1200),
@@ -48,8 +50,10 @@ export const defaultSiteContent: SiteContent = {
   manifestoEyebrow: "DECLARACIÓN DE PRINCIPIOS / SIN PERMISO",
   manifestoText:
     "Resistimos las reglas de la moda, y sus industrias, aprendemos en comunidad, recuperamos prendas, y transformamos lo que otros descartan. EMPARCHAMOS, CREAMOS Y ENCONTRAMOS NUEVAS FORMAS DE HABITAR EL MUNDO, ESTO ES EMPARCHADA, ESTO ES BASURA, BASURA ES MOVIMIENTO",
-  featuredEyebrow: "SELECCIÓN SEMANAL",
-  featuredTitle: "DESTACADOS DE LA SEMANA",
+  featuredEyebrow: "OBJETOS CON OTRA VIDA",
+  featuredTitle: "EMPARCHADAS",
+  weeklyEyebrow: "SELECCIÓN SEMANAL",
+  weeklyTitle: "DESTACADOS DE LA SEMANA",
   sportsEyebrow: "UN GRITO COLECTIVO",
   sportsTitle: "LA PLATA\nSPORTS",
   sportsDescription:

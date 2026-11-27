@@ -37,8 +37,8 @@ export default async function Home() {
       <section className="wrap featured-section" id="prendas">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">{content.featuredEyebrow}</p>
-            <h2>{content.featuredTitle}<span>—</span></h2>
+            <p className="eyebrow">{content.weeklyEyebrow}</p>
+            <h2>{content.weeklyTitle}<span>—</span></h2>
           </div>
         </div>
         {featured.length > 0 ? (
