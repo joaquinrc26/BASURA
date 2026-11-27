@@ -18,6 +18,9 @@ export const siteContentSchema = z.object({
   catalogEyebrow: z.string().trim().min(2).max(160),
   catalogTitle: z.string().trim().min(2).max(100),
   catalogDescription: z.string().trim().min(5).max(500),
+  prohibidoEyebrow: z.string().trim().min(2).max(160),
+  prohibidoTitle: z.string().trim().min(2).max(100),
+  prohibidoDescription: z.string().trim().min(5).max(500),
   movementEyebrow: z.string().trim().min(2).max(160),
   movementTitle: z.string().trim().min(2).max(200),
   movementIntroFirst: z.string().trim().min(5).max(1200),
@@ -56,6 +59,9 @@ export const defaultSiteContent: SiteContent = {
   catalogTitle: "EMPARCHADAS.",
   catalogDescription:
     "Lo que otros dejaron atrás, acá encuentra otra forma. Explorá, elegí y consultanos por WhatsApp.",
+  prohibidoEyebrow: "CÁPSULA / BASURA",
+  prohibidoTitle: "PROHIBIDO ARROJAR BASURA",
+  prohibidoDescription: "Explorá la cápsula Prohibido arrojar basura y consultanos por WhatsApp.",
   movementEyebrow: "LA PLATA, ARGENTINA / CULTURA EN MOVIMIENTO",
   movementTitle: "NO VENIMOS A SEGUIR LAS REGLAS. VENIMOS A REMENDARLAS.",
   movementIntroFirst:
@@ -75,3 +81,8 @@ export const defaultSiteContent: SiteContent = {
   movementClosingDescription:
     "Las novedades y convocatorias se comparten en los canales oficiales de BASURA.",
 };
+
+export function parseSiteContent(content: unknown): SiteContent {
+  const saved = z.record(z.string(), z.unknown()).parse(content);
+  return siteContentSchema.parse({ ...defaultSiteContent, ...saved });
+}

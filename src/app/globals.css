@@ -138,7 +138,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .catalog-tools { display: grid; grid-template-columns: minmax(200px, 1.4fr) repeat(3, minmax(130px, .7fr)); gap: 12px; margin: 28px 0; }
 .field-control { width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); }
 .catalog-status { margin: 25px 0; font: 700 12px var(--mono); }
-.catalog-grid { padding-bottom: 90px; }
+.catalog-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 90px; }
 .catalog-empty { padding: 35px; border: 1px solid var(--ink); }
 .catalog-empty h2 { font: 900 42px/.9 var(--display); }
 
@@ -261,7 +261,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .sports-content h2, .manifesto-close h2, .footer-mark, .page-intro h1, .product-info h1,
 .editorial-lead, .editorial-poster strong, .manifesto-mark, .admin-content-group summary,
 .not-found h1 { letter-spacing: .01em; font-weight: 400; }
-.hero-wordmark { font-family: var(--font-title), var(--display); font-size: clamp(44px, 12vw, 170px); line-height: 1.1; white-space: nowrap; padding-right: .2em; text-shadow: 4px 4px 0 var(--acid), 8px 8px 0 var(--teal); }
+.hero-wordmark { font-family: var(--display); font-size: clamp(44px, 12vw, 170px); line-height: 1.1; white-space: nowrap; padding-right: .2em; text-shadow: 4px 4px 0 var(--acid), 8px 8px 0 var(--teal); }
 .hero-scribble { background: var(--teal); border: 2px solid var(--ink); }
 .issue-stamp { background: var(--acid); }
 .product-image-wrap, .gallery-main, .cart-thumb, .image-placeholder { background-color: #e9e9e9; }
@@ -271,11 +271,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @media (max-width: 800px) {
   .wrap { width: min(100% - 32px, 600px); }
   .nav-row { width: calc(100% - 32px); min-height: 66px; grid-template-columns: 1fr auto; }
-  .nav-links { gap: 14px; }
+  .nav-links { grid-column: 1 / -1; grid-row: 2; justify-content: center; flex-wrap: wrap; gap: 10px 18px; padding-bottom: 12px; }
   .nav-links a { font-size: 9px; }
-  .nav-links a:last-child { display: none; }
   .nav-logo { grid-column: 1; grid-row: 1; justify-self: center; position: absolute; left: 50%; transform: translateX(-50%) rotate(-3deg); font-size: 34px; }
-  .nav-actions { grid-column: 2; gap: 0; }
+  .nav-actions { grid-column: 2; grid-row: 1; gap: 0; }
   .nav-actions button { padding: 9px; font-size: 9px; }
   .hero { min-height: 520px; padding-top: 20px; }
   .hero-kicker span:nth-child(2) { display: none; }

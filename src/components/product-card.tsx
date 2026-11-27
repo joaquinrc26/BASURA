@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CatalogProduct } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
+import { productPath } from "@/lib/capsules";
 
 function availableStock(product: CatalogProduct) {
   return product.variants.length
@@ -14,7 +15,7 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
 
   return (
     <article className="product-card">
-      <Link href={`/emparchadas/${product.slug}`} aria-label={`Ver ${product.name}`}>
+      <Link href={productPath(product.capsule, product.slug)} aria-label={`Ver ${product.name}`}>
         <div className="product-image-wrap">
           {image ? (
             // eslint-disable-next-line @next/next/no-img-element

@@ -70,7 +70,7 @@ export function AdminProductForm({
         return;
       }
       if (file.size > maxImageSize) {
-        setClientError(`${file.name}: el máximo por foto es 8 MB.`);
+        setClientError(`${file.name}: el máximo por foto es 4 MB.`);
         return;
       }
     }
@@ -186,6 +186,13 @@ export function AdminProductForm({
           <input name="stock" type="number" min="0" max="100000" step="1" defaultValue={product?.stock ?? 1} required />
         </label>
       </div>
+      <label>
+        CÁPSULA
+        <select name="capsule" defaultValue={product?.capsule ?? "emparchadas"} required>
+          <option value="emparchadas">Emparchadas</option>
+          <option value="prohibido">Prohibido arrojar basura</option>
+        </select>
+      </label>
       <label>
         CATEGORÍA
         <select name="categoryId" defaultValue={product?.categoryId ?? ""}>

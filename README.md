@@ -80,6 +80,7 @@ No antepongas `NEXT_PUBLIC_` a credenciales, URLs de base de datos ni secretos.
 4. Las migraciones de `prisma/migrations/` son versionadas y aditivas para la primera instalación. No se ejecuta `migrate reset` ni se borran datos.
 5. Ejecutá `npm run db:generate` para regenerar el cliente después de cambios al esquema.
 6. La migración `20261013180000_site_content` agrega los textos editables del sitio; aplicala antes de desplegar esta versión.
+7. La migración `20261127190000_product_capsule` incorpora las cápsulas y conserva las prendas existentes en Emparchadas. Aplicala antes de desplegar esta versión.
 
 El proyecto no conecta ni migra una base remota hasta que se configuren las variables.
 
@@ -101,9 +102,13 @@ Si se quita una foto existente del formulario, su eliminación en Cloudinary se 
 
 - `/`: manifiesto, prendas destacadas (si existen), reconocimiento de La Plata Sports y acceso a la tienda.
 - `/emparchadas`: catálogo publicado con búsqueda, categoría, talle, disponibilidad, precio máximo y ordenamiento.
+- `/prohibido-arrojar-basura`: segunda página de cápsula, con los mismos filtros y cinco prendas por fila en pantallas grandes.
 - `/emparchadas/[slug]`: detalle, galería, variantes, stock, materiales y cuidados cuando se informan.
+- `/prohibido-arrojar-basura/[slug]`: detalle de las prendas de esa cápsula. Si una prenda cambia de cápsula, su dirección anterior redirige a la nueva.
 - `/basura-es-movimiento`: historia editorial del proyecto.
 - `/admin`: inicio de sesión e inventario. Crear, editar, publicar, ocultar y eliminar prendas; mantener categorías y fotos; editar títulos, bajadas y descripciones de portada, catálogo y movimiento desde “Textos del sitio”.
+
+Al crear o editar una prenda, elegí su cápsula en el formulario. Podés subir hasta cinco fotos, ordenarlas y quitar o reemplazar las existentes; guardá la prenda para confirmar los cambios. Los títulos y descripciones de ambas cápsulas se editan en “Textos del sitio”.
 
 Al finalizar la compra, un endpoint del servidor vuelve a leer los productos publicados, precios y stock. Solo después construye el mensaje que abre `wa.me`. El enlace no significa que el cliente haya enviado el mensaje ni que BASURA haya confirmado disponibilidad, pago, envío o venta. El stock no se descuenta al abrir WhatsApp.
 

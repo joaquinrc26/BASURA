@@ -2,6 +2,13 @@
 
 Archivo para retomar el trabajo. No contiene secretos (ni contraseñas, ni hashes, ni claves, ni URLs de base de datos).
 
+## Cambios locales del 27/11/2026
+- Se agregaron las cápsulas separadas «Prohibido arrojar basura» y «Emparchadas», con cinco productos por fila en pantallas grandes y dos en celular.
+- Los títulos usan Bebas Neue. El panel permite seleccionar una cápsula al crear o editar una prenda, y editar el título y la descripción de cada cápsula.
+- Las prendas existentes se conservan en Emparchadas mediante la migración `20261127190000_product_capsule`, aplicada y verificada en la base de producción el 27/11/2026.
+- Probar en producción el acceso al panel y la creación y edición de prendas con fotos en ambas cápsulas. La elección de tipografía desde el panel queda para más adelante.
+- El compilador advierte sobre una vulnerabilidad conocida en la versión instalada de Next.js; revisar la actualización de seguridad por separado.
+
 ## Estado actual (13/10/2026, cierre del día)
 - **Sitio online:** https://basura-swart.vercel.app (Vercel, rama `main` de https://github.com/joaquinrc26/BASURA, se despliega solo con cada push).
 - Base de datos Neon nueva (`neon-erin-flower`) con las 2 migraciones aplicadas y `DATABASE_URL` gestionada por la integración de Vercel.

@@ -1,4 +1,4 @@
-import { defaultSiteContent, siteContentSchema } from "@/lib/site-content";
+import { defaultSiteContent, parseSiteContent } from "@/lib/site-content";
 import { prisma } from "@/lib/db";
 
 export async function getSiteContent() {
@@ -10,5 +10,5 @@ export async function getSiteContent() {
   });
   if (!savedContent) return defaultSiteContent;
 
-  return siteContentSchema.parse(savedContent.content);
+  return parseSiteContent(savedContent.content);
 }

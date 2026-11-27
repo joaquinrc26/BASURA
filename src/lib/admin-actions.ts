@@ -31,6 +31,7 @@ const productSchema = z.object({
   care: z.string().trim().max(1000).optional(),
   priceCents: z.number().int().positive().max(100_000_000),
   stock: z.number().int().nonnegative().max(100_000),
+  capsule: z.enum(["emparchadas", "prohibido"]),
   categoryId: z.string().optional(),
   published: z.boolean(),
   featured: z.boolean(),
@@ -141,6 +142,7 @@ export async function saveProduct(_: AdminState, formData: FormData): Promise<Ad
     care: formString(formData, "care") || undefined,
     priceCents: Math.round(rawPrice * 100),
     stock: Number(formString(formData, "stock")),
+    capsule: formString(formData, "capsule"),
     categoryId: formString(formData, "categoryId") || undefined,
     published: formData.get("published") === "on",
     featured: formData.get("featured") === "on",
@@ -219,7 +221,9 @@ export async function saveProduct(_: AdminState, formData: FormData): Promise<Ad
 
   revalidatePath("/");
   revalidatePath("/emparchadas");
+  revalidatePath("/prohibido-arrojar-basura");
   revalidatePath(`/emparchadas/${product.slug}`);
+  revalidatePath(`/prohibido-arrojar-basura/${product.slug}`);
   revalidatePath("/admin");
   return {
     success: "Prenda guardada.",
@@ -254,8 +258,10 @@ export async function deleteProduct(_: AdminState, formData: FormData): Promise<
   }
   revalidatePath("/");
   revalidatePath("/emparchadas");
+  revalidatePath("/prohibido-arrojar-basura");
   revalidatePath("/admin");
   revalidatePath(`/emparchadas/${product.slug}`);
+  revalidatePath(`/prohibido-arrojar-basura/${product.slug}`);
   return { success: "Prenda eliminada.", warning };
 }
 
@@ -272,6 +278,7 @@ export async function toggleProductPublication(_: AdminState, formData: FormData
   }
   revalidatePath("/");
   revalidatePath("/emparchadas");
+  revalidatePath("/prohibido-arrojar-basura");
   revalidatePath("/admin");
   return { success: published ? "Prenda publicada." : "Prenda ocultada." };
 }
@@ -291,6 +298,7 @@ export async function saveCategory(_: AdminState, formData: FormData): Promise<A
   }
   revalidatePath("/admin");
   revalidatePath("/emparchadas");
+  revalidatePath("/prohibido-arrojar-basura");
   return { success: "Categoría agregada." };
 }
 
@@ -316,7 +324,7 @@ export async function saveSiteContent(_: AdminState, formData: FormData): Promis
     return { error: "No se pudieron guardar los textos. Revisá la conexión y que las migraciones estén aplicadas." };
   }
 
-  for (const path of ["/", "/emparchadas", "/basura-es-movimiento", "/admin"]) {
+  for (const path of ["/", "/emparchadas", "/prohibido-arrojar-basura", "/basura-es-movimiento", "/admin"]) {
     revalidatePath(path);
   }
   return { success: "Textos guardados. Ya están actualizados en el sitio." };
@@ -329,4 +337,5 @@ export async function deleteCategory(formData: FormData) {
   await prisma.category.delete({ where: { id } });
   revalidatePath("/admin");
   revalidatePath("/emparchadas");
+  revalidatePath("/prohibido-arrojar-basura");
 }

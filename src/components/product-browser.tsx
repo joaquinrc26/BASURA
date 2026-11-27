@@ -108,7 +108,7 @@ export function ProductBrowser({
       ) : (
         <div className="catalog-empty" role="status">
           <p className="eyebrow">NO HAY COINCIDENCIAS</p>
-          <h2>NO ENCONTRAMOS ESA EMPARCHADA.</h2>
+          <h2>NO ENCONTRAMOS ESA PRENDA.</h2>
           <p>Probá cambiar la búsqueda o los filtros. Cada prenda aparece acá cuando está publicada.</p>
         </div>
       )}

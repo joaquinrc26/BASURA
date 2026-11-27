@@ -12,6 +12,7 @@ import { productDetails } from "@/lib/catalog";
 import { prisma } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { getSiteContent } from "@/lib/site-content-data";
+import { capsules, isCapsule } from "@/lib/capsules";
 
 export const metadata: Metadata = {
   title: "Administración",
@@ -92,7 +93,7 @@ export default async function AdminPage({ searchParams }: Props) {
 
         <section id="product-form" className="admin-section">
           <p className="eyebrow">{selected ? "EDICIÓN DE PRENDA" : "NUEVA PIEZA"}</p>
-          <h2>{selected ? selected.name : "SUMAR UNA EMPARCHADA."}</h2>
+          <h2>{selected ? selected.name : "SUMAR UNA PRENDA."}</h2>
           {edit && !selected && <p className="admin-message admin-error">No encontramos esa prenda. Elegí una del inventario.</p>}
           <AdminProductForm key={selected?.id ?? "new"} product={selected} categories={categories} />
           {selected && <ProductDeleteButton id={selected.id} />}
@@ -106,7 +107,7 @@ export default async function AdminPage({ searchParams }: Props) {
             <article className="admin-product-row" key={product.id}>
               <div>
                 <strong>{product.name}</strong>
-                <p>{formatPrice(product.priceCents)} · {product.published ? "PUBLICADA" : "OCULTA"} · {product.variants.length ? `${product.variants.length} VARIANTES` : `${product.stock} EN STOCK`}</p>
+                <p>{isCapsule(product.capsule) ? capsules[product.capsule].name : `Cápsula desconocida: ${product.capsule}`} · {formatPrice(product.priceCents)} · {product.published ? "PUBLICADA" : "OCULTA"} · {product.variants.length ? `${product.variants.length} VARIANTES` : `${product.stock} EN STOCK`}</p>
                 <p>Modificada {product.updatedAt.toLocaleDateString("es-AR")}</p>
               </div>
               <ProductListActions id={product.id} published={product.published} />

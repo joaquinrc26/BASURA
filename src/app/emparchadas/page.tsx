@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export default async function EmparchadasPage() {
   const [products, categories, content] = await Promise.all([
-    process.env.DATABASE_URL ? getPublishedProducts() : [],
+    process.env.DATABASE_URL ? getPublishedProducts("emparchadas") : [],
     process.env.DATABASE_URL
       ? prisma.category.findMany({
           where: { isActive: true },

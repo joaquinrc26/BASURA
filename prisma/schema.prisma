@@ -27,6 +27,7 @@ model Product {
   care        String?          @db.Text
   priceCents  Int
   stock       Int              @default(1)
+  capsule     String           @default("emparchadas")
   published   Boolean          @default(false)
   featured    Boolean          @default(false)
   categoryId  String?

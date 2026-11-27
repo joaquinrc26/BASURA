@@ -33,12 +33,21 @@ const sections: { title: string; description: string; fields: Field[] }[] = [
     ],
   },
   {
-    title: "Catálogo",
+    title: "Cápsula Emparchadas",
     description: "El título y la presentación que aparecen arriba de las prendas.",
     fields: [
       { key: "catalogEyebrow", label: "Rótulo del catálogo" },
       { key: "catalogTitle", label: "Título del catálogo" },
       { key: "catalogDescription", label: "Descripción del catálogo", multiline: true, maxLength: 500 },
+    ],
+  },
+  {
+    title: "Cápsula Prohibido arrojar basura",
+    description: "La presentación de la primera cápsula.",
+    fields: [
+      { key: "prohibidoEyebrow", label: "Rótulo de la cápsula" },
+      { key: "prohibidoTitle", label: "Título de la cápsula", maxLength: 100 },
+      { key: "prohibidoDescription", label: "Descripción de la cápsula", multiline: true, maxLength: 500 },
     ],
   },
   {

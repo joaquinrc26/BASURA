@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultSiteContent, siteContentSchema } from "./site-content";
+import { defaultSiteContent, parseSiteContent, siteContentSchema } from "./site-content";
 
 describe("editable site content", () => {
   it("provides valid fallback copy for all editable fields", () => {
@@ -15,5 +15,20 @@ describe("editable site content", () => {
       ...defaultSiteContent,
       catalogTitle: "x".repeat(101),
     }).success).toBe(false);
+  });
+
+  it("preserves previously saved text when new capsule fields are missing", () => {
+    const { prohibidoEyebrow, prohibidoTitle, prohibidoDescription, ...oldContent } = defaultSiteContent;
+    expect(parseSiteContent({ ...oldContent, catalogTitle: "Título personalizado" })).toMatchObject({
+      catalogTitle: "Título personalizado",
+      prohibidoEyebrow,
+      prohibidoTitle,
+      prohibidoDescription,
+    });
+  });
+
+  it("rejects invalid stored content instead of silently replacing it", () => {
+    expect(() => parseSiteContent({ catalogTitle: "" })).toThrow();
+    expect(() => parseSiteContent(null)).toThrow();
   });
 });

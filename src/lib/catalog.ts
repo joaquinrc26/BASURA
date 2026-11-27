@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import type { Capsule } from "@/lib/capsules";
 
 export const productDetails = {
   images: { orderBy: { position: "asc" as const } },
@@ -11,12 +12,12 @@ export type CatalogProduct = Prisma.ProductGetPayload<{
   include: typeof productDetails;
 }>;
 
-export async function getPublishedProducts() {
+export async function getPublishedProducts(capsule?: Capsule) {
   if (!process.env.DATABASE_URL) return [];
 
   try {
     return await prisma.product.findMany({
-      where: { published: true },
+      where: { published: true, ...(capsule ? { capsule } : {}) },
       include: productDetails,
       orderBy: [{ featured: "desc" }, { updatedAt: "desc" }],
     });
