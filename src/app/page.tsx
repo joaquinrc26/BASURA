@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ProductCard } from "@/components/product-card";
+import { FeaturedCarousel } from "@/components/featured-carousel";
 import { SportsPhotoStrip } from "@/components/sports-photo-strip";
 import { getPublishedProducts } from "@/lib/catalog";
 import { getSiteContent } from "@/lib/site-content-data";
@@ -47,11 +48,11 @@ export default async function Home() {
           </div>
         </div>
         {featured.length > 0 ? (
-          <div className="product-grid product-grid-featured">
+          <FeaturedCarousel>
             {featured.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
-          </div>
+          </FeaturedCarousel>
         ) : (
           <div className="empty-editorial">
             <span className="empty-cross" aria-hidden="true">✳</span>

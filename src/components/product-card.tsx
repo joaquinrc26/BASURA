@@ -2,12 +2,7 @@ import Link from "next/link";
 import type { CatalogProduct } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 import { productPath } from "@/lib/capsules";
-
-function availableStock(product: CatalogProduct) {
-  return product.variants.length
-    ? product.variants.reduce((sum, variant) => sum + variant.stock, 0)
-    : product.stock;
-}
+import { availableStock } from "@/lib/stock";
 
 export function ProductCard({ product }: { product: CatalogProduct }) {
   const image = product.images[0];

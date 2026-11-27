@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { AddToCartButton } from "@/components/add-to-cart-button";
 import type { CartItem } from "@/components/cart-provider";
+import { availableStock } from "@/lib/stock";
 
 type PurchaseProduct = {
   id: string;
@@ -19,6 +20,7 @@ export function ProductPurchase({ product }: { product: PurchaseProduct }) {
   const [quantity, setQuantity] = useState(1);
   const variant = product.variants.find((entry) => entry.id === variantId);
   const stock = product.variants.length ? (variant?.stock ?? 0) : product.stock;
+  const soldOut = availableStock(product) <= 0;
 
   const item = useMemo<CartItem | null>(() => {
     if (product.variants.length && !variant) return null;
@@ -69,11 +71,11 @@ export function ProductPurchase({ product }: { product: PurchaseProduct }) {
           />
         </label>
       )}
-      {stock <= 0 && <p className="availability sold-out" role="status">ESTA PRENDA ESTÁ AGOTADA.</p>}
+      {soldOut && <p className="availability sold-out" role="status">ESTA PRENDA ESTÁ AGOTADA.</p>}
       <AddToCartButton
         item={item}
         disabled={stock <= 0 || (product.variants.length > 0 && !variant)}
-        label={stock <= 0 ? "PRENDA AGOTADA" : "SUMAR A LA BOLSA"}
+        label={soldOut ? "PRENDA AGOTADA" : "SUMAR A LA BOLSA"}
       />
     </div>
   );
