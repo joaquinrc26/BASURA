@@ -14,6 +14,7 @@ export function SiteHeader() {
         <nav className="nav-links" aria-label="Navegación principal">
           <Link href="/prohibido-arrojar-basura">PROHIBIDO ARROJAR BASURA</Link>
           <Link href="/emparchadas">EMPARCHADAS</Link>
+          <Link href="/galeria">GALERÍA</Link>
           <Link href="/basura-es-movimiento">EL MOVIMIENTO</Link>
         </nav>
         <Link href="/" className="nav-logo" aria-label="BASURA, inicio">BASURA<span>.</span></Link>

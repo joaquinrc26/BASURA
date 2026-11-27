@@ -208,7 +208,7 @@ export function AdminProductForm({
       {variants === null && <p className="admin-message admin-error" role="alert">Usá el formato “Nombre: cantidad”, sin repetir nombres, hasta 30 variantes.</p>}
       <div className="admin-inline">
         <label><input type="checkbox" name="published" defaultChecked={product?.published ?? false} /> PUBLICAR</label>
-        <label><input type="checkbox" name="featured" defaultChecked={product?.featured ?? false} /> DESTACAR EN PORTADA</label>
+        <label><input type="checkbox" name="featured" defaultChecked={product?.featured ?? false} /> DESTACAR EN LA SELECCIÓN SEMANAL</label>
       </div>
       <div>
         <p className="admin-label">FOTOGRAFÍAS ({images.length}/5)</p>

@@ -2,6 +2,11 @@
 
 Archivo para retomar el trabajo. No contiene secretos (ni contraseñas, ni hashes, ni claves, ni URLs de base de datos).
 
+## Galería y selección semanal
+- La portada muestra todos los productos publicados marcados como destacados; el equipo actualiza la selección manualmente desde cada prenda.
+- La página `/galeria` se administra desde «Galería» en el taller. Sus datos se guardan por separado en `SiteContent`, sin migración; las fotos se alojan en Cloudinary.
+- Sigue pendiente comprobar en producción el guardado y la carga de fotos con una sesión administrativa.
+
 ## Cambios locales del 27/11/2026
 - Se agregaron las cápsulas separadas «Prohibido arrojar basura» y «Emparchadas», con cinco productos por fila en pantallas grandes y dos en celular.
 - Los títulos usan Bebas Neue. El panel permite seleccionar una cápsula al crear o editar una prenda, y editar el título y la descripción de cada cápsula.

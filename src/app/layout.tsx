@@ -56,6 +56,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <div className="footer-links">
                 <Link href="/prohibido-arrojar-basura">PROHIBIDO ARROJAR BASURA</Link>
                 <Link href="/emparchadas">EMPARCHADAS</Link>
+                <Link href="/galeria">GALERÍA</Link>
                 <Link href="/basura-es-movimiento">EL MOVIMIENTO</Link>
                 {instagramUrl ? (
                   <a href={instagramUrl} target="_blank" rel="noreferrer">INSTAGRAM ↗</a>

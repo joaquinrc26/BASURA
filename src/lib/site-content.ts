@@ -48,8 +48,8 @@ export const defaultSiteContent: SiteContent = {
   manifestoEyebrow: "DECLARACIÓN DE PRINCIPIOS / SIN PERMISO",
   manifestoText:
     "Resistimos las reglas de la moda, y sus industrias, aprendemos en comunidad, recuperamos prendas, y transformamos lo que otros descartan. EMPARCHAMOS, CREAMOS Y ENCONTRAMOS NUEVAS FORMAS DE HABITAR EL MUNDO, ESTO ES EMPARCHADA, ESTO ES BASURA, BASURA ES MOVIMIENTO",
-  featuredEyebrow: "OBJETOS CON OTRA VIDA",
-  featuredTitle: "EMPARCHADAS",
+  featuredEyebrow: "SELECCIÓN SEMANAL",
+  featuredTitle: "DESTACADOS DE LA SEMANA",
   sportsEyebrow: "UN GRITO COLECTIVO",
   sportsTitle: "LA PLATA\nSPORTS",
   sportsDescription:

@@ -11,7 +11,7 @@ export default async function Home() {
     process.env.DATABASE_URL ? getPublishedProducts() : [],
     getSiteContent(),
   ]);
-  const featured = products.filter((product) => product.featured).slice(0, 3);
+  const featured = products.filter((product) => product.featured);
 
   return (
     <>
@@ -29,20 +29,9 @@ export default async function Home() {
           <p className="hero-note">
             {content.homeTagline}
           </p>
-          <Link className="button button-ink" href="/emparchadas">
-            {content.homeButton} <span aria-hidden="true">↗</span>
-          </Link>
           <p className="hero-issue">UN PROYECTO<br />INDEPENDIENTE</p>
         </div>
         <div className="hero-scribble" aria-hidden="true">TODO SE<br />TRANSFORMA</div>
-      </section>
-
-      <section className="manifesto-strip" aria-label="Manifiesto BASURA">
-        <div className="wrap manifesto-inner">
-          <p className="eyebrow">{content.manifestoEyebrow}</p>
-          <p className="manifesto-text">{content.manifestoText}</p>
-          <span className="manifesto-mark" aria-hidden="true">B!</span>
-        </div>
       </section>
 
       <section className="wrap featured-section" id="prendas">
@@ -51,7 +40,6 @@ export default async function Home() {
             <p className="eyebrow">{content.featuredEyebrow}</p>
             <h2>{content.featuredTitle}<span>—</span></h2>
           </div>
-          <Link className="text-link" href="/emparchadas">VER TODAS ↗</Link>
         </div>
         {featured.length > 0 ? (
           <div className="product-grid product-grid-featured">
@@ -64,7 +52,7 @@ export default async function Home() {
             <span className="empty-cross" aria-hidden="true">✳</span>
             <p className="empty-title">
               {process.env.DATABASE_URL
-                ? "LAS PRÓXIMAS EMPARCHADAS ESTÁN EN CAMINO."
+                ? "LA SELECCIÓN DE LA SEMANA ESTÁ EN CAMINO."
                 : "EL CATÁLOGO ESTÁ ESPERANDO SU PRIMERA PRENDA."}
             </p>
             <p>
@@ -72,9 +60,16 @@ export default async function Home() {
                 ? "Todavía no hay prendas destacadas. Volvé pronto."
                 : "La tienda se conecta a Neon cuando configures la base de datos. No mostramos prendas inventadas."}
             </p>
-            <Link className="text-link" href="/emparchadas">IR AL CATÁLOGO ↗</Link>
           </div>
         )}
+      </section>
+
+      <section className="manifesto-strip" aria-label="Manifiesto BASURA">
+        <div className="wrap manifesto-inner">
+          <p className="eyebrow">{content.manifestoEyebrow}</p>
+          <p className="manifesto-text">{content.manifestoText}</p>
+          <span className="manifesto-mark" aria-hidden="true">B!</span>
+        </div>
       </section>
 
       <section className="sports-band" aria-labelledby="sports-title">

@@ -7,12 +7,14 @@ import { AdminProductForm } from "@/components/admin-product-form";
 import { CategoryDeleteButton, ProductDeleteButton } from "@/components/product-delete-button";
 import { ProductListActions } from "@/components/product-list-actions";
 import { AdminSiteContentForm } from "@/components/admin-site-content-form";
+import { AdminGalleryForm } from "@/components/admin-gallery-form";
 import { signOut } from "@/lib/admin-actions";
 import { productDetails } from "@/lib/catalog";
 import { prisma } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { getSiteContent } from "@/lib/site-content-data";
 import { capsules, isCapsule } from "@/lib/capsules";
+import { getGallery } from "@/lib/gallery-data";
 
 export const metadata: Metadata = {
   title: "Administración",
@@ -53,11 +55,12 @@ export default async function AdminPage({ searchParams }: Props) {
     return <section className="wrap admin-shell"><div className="admin-error-box">La sesión está activa, pero falta configurar Neon con DATABASE_URL.</div></section>;
   }
 
-  const [{ edit }, products, categories, siteContent] = await Promise.all([
+  const [{ edit }, products, categories, siteContent, gallery] = await Promise.all([
     searchParams,
     prisma.product.findMany({ include: productDetails, orderBy: { updatedAt: "desc" } }),
     prisma.category.findMany({ orderBy: { name: "asc" } }),
     getSiteContent(),
+    getGallery(),
   ]);
   const selected = edit ? products.find((product) => product.id === edit) ?? null : null;
   const publishedCount = products.filter((product) => product.published).length;
@@ -89,6 +92,7 @@ export default async function AdminPage({ searchParams }: Props) {
           <a href="#inventory"><strong>02 / INVENTARIO</strong><span>Publicar, ocultar o revisar stock</span></a>
           <a href="#categories"><strong>03 / CATEGORÍAS</strong><span>Ordenar el catálogo</span></a>
           <a href="#site-copy"><strong>04 / TEXTOS Y TIPOGRAFÍA</strong><span>Editar títulos, fuente y descripciones</span></a>
+          <a href="#gallery"><strong>05 / GALERÍA</strong><span>Cargar y organizar fotos</span></a>
         </nav>
 
         <section id="product-form" className="admin-section">
@@ -131,6 +135,11 @@ export default async function AdminPage({ searchParams }: Props) {
           <h2>TEXTOS Y TIPOGRAFÍA.</h2>
           <p className="admin-hint">Cambiá la fuente de los títulos, bajadas y descripciones desde un solo lugar.</p>
           <AdminSiteContentForm content={siteContent} />
+        </section>
+        <section className="admin-list" id="gallery">
+          <p className="eyebrow">ARCHIVO VISUAL / SIN TOCAR EL CÓDIGO</p>
+          <h2>GALERÍA DE FOTOS.</h2>
+          <AdminGalleryForm gallery={gallery} />
         </section>
         <p className="admin-hint">Los pedidos se coordinan por WhatsApp. Este panel no procesa pagos ni reserva stock.</p>
         <Link href="/" className="text-link">VOLVER A LA TIENDA ↗</Link>

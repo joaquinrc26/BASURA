@@ -11,6 +11,8 @@ import { prisma } from "@/lib/db";
 import { slugify } from "@/lib/format";
 import { deleteCloudinaryImages } from "@/lib/cloudinary";
 import { siteContentSchema } from "@/lib/site-content";
+import { gallerySchema } from "@/lib/gallery";
+import { getGallery } from "@/lib/gallery-data";
 
 export type LoginState = { error?: string };
 export type AdminState = {
@@ -329,6 +331,52 @@ export async function saveSiteContent(_: AdminState, formData: FormData): Promis
   }
   revalidatePath("/", "layout");
   return { success: "Textos guardados. Ya están actualizados en el sitio." };
+}
+
+export async function saveGallery(_: AdminState, formData: FormData): Promise<AdminState> {
+  await requireAdmin();
+  let images: unknown;
+  try {
+    images = JSON.parse(formString(formData, "images")) as unknown;
+  } catch {
+    return { error: "No se pudieron leer las fotos. Revisá el formulario." };
+  }
+  const parsed = gallerySchema.safeParse({
+    title: formString(formData, "title"),
+    description: formString(formData, "description"),
+    images,
+  });
+  if (!parsed.success) return { error: "Revisá el título, las fotos y sus descripciones." };
+  if (parsed.data.images.some(({ url }) => {
+    const imageUrl = new URL(url);
+    return imageUrl.protocol !== "https:" || imageUrl.hostname !== "res.cloudinary.com" ||
+      !imageUrl.pathname.startsWith(`/${process.env.CLOUDINARY_CLOUD_NAME}/image/upload/`);
+  })) return { error: "Las fotos deben pertenecer a la cuenta de Cloudinary configurada." };
+
+  let previousIds: string[];
+  try {
+    previousIds = (await getGallery()).images.map((image) => image.publicId);
+    await prisma.siteContent.upsert({
+      where: { id: "gallery" },
+      create: { id: "gallery", content: parsed.data },
+      update: { content: parsed.data },
+    });
+  } catch (error) {
+    console.error("Unable to save the gallery.", error);
+    return { error: "No se pudo guardar la galería. Revisá la conexión e intentá nuevamente." };
+  }
+
+  const savedImageIds = parsed.data.images.map((image) => image.publicId);
+  let warning: string | undefined;
+  try {
+    await deleteCloudinaryImages(previousIds.filter((id) => !savedImageIds.includes(id)));
+  } catch (error) {
+    console.error("Gallery saved, but removed images could not be deleted.", error);
+    warning = "La galería se guardó, pero algunas fotos anteriores no pudieron eliminarse de Cloudinary.";
+  }
+  revalidatePath("/galeria");
+  revalidatePath("/admin");
+  return { success: "Galería guardada.", warning, savedImageIds };
 }
 
 export async function deleteCategory(formData: FormData) {

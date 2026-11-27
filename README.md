@@ -105,10 +105,13 @@ Si se quita una foto existente del formulario, su eliminación en Cloudinary se 
 - `/prohibido-arrojar-basura`: segunda página de cápsula, con los mismos filtros y cinco prendas por fila en pantallas grandes.
 - `/emparchadas/[slug]`: detalle, galería, variantes, stock, materiales y cuidados cuando se informan.
 - `/prohibido-arrojar-basura/[slug]`: detalle de las prendas de esa cápsula. Si una prenda cambia de cápsula, su dirección anterior redirige a la nueva.
+- `/galeria`: galería editorial administrable, independiente de las fotos de productos y del archivo de La Plata Sports.
 - `/basura-es-movimiento`: historia editorial del proyecto.
 - `/admin`: inicio de sesión e inventario. Crear, editar, publicar, ocultar y eliminar prendas; mantener categorías y fotos; editar títulos, bajadas y descripciones de portada, catálogo y movimiento desde “Textos del sitio”.
 
 Al crear o editar una prenda, elegí su cápsula en el formulario. Podés subir hasta cinco fotos, ordenarlas y quitar o reemplazar las existentes; guardá la prenda para confirmar los cambios. Los títulos y descripciones de ambas cápsulas se editan en “Textos del sitio”.
+
+Para la selección semanal de portada, marcá «Destacar en la selección semanal» en cada prenda y publicala. La selección permanece hasta que el equipo la modifique; no cambia automáticamente. En «Galería» del taller se pueden subir, describir, ordenar y quitar hasta 30 fotos y editar el título y la descripción. Guardar publica los cambios; los archivos quitados se eliminan de Cloudinary después de guardar.
 
 En “Textos y tipografía” se puede previsualizar y seleccionar una fuente para todos los títulos. La fuente del cuerpo no cambia. Guardar aplica la selección junto con los textos del formulario. Las fuentes disponibles se sirven desde la aplicación; Brunson no está incluida porque su versión de prueba es solo para uso personal y requiere licencia comercial para la tienda.
 
