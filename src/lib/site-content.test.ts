@@ -46,6 +46,14 @@ describe("editable site content", () => {
     });
   });
 
+  it("adds the homepage strip to previously saved content", () => {
+    const { homeStrip, ...oldContent } = defaultSiteContent;
+    expect(parseSiteContent({ ...oldContent, homeTagline: "Texto propio" })).toMatchObject({
+      homeTagline: "Texto propio",
+      homeStrip,
+    });
+  });
+
   it("accepts only supported title fonts", () => {
     expect(siteContentSchema.safeParse({ ...defaultSiteContent, titleFont: "rubik-dirt" }).success).toBe(true);
     expect(siteContentSchema.safeParse({ ...defaultSiteContent, titleFont: "unknown" }).success).toBe(false);

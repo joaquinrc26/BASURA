@@ -31,8 +31,13 @@ export default async function Home() {
           </p>
           <p className="hero-issue">UN PROYECTO<br />INDEPENDIENTE</p>
         </div>
-        <div className="hero-scribble" aria-hidden="true">TODO SE<br />TRANSFORMA</div>
+        <div className="hero-scribbles">
+          <div className="hero-scribble">TODO SE<br />TRANSFORMA</div>
+          <div className="hero-scribble hero-scribble-sustainable">MODA<br />SUSTENTABLE</div>
+        </div>
       </section>
+
+      <div className="hero-strip">{content.homeStrip}</div>
 
       <section className="wrap featured-section" id="prendas">
         <div className="section-heading">

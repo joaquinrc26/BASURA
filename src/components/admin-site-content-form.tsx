@@ -19,6 +19,7 @@ const sections: { title: string; description: string; fields: Field[] }[] = [
     fields: [
       { key: "homeOverline", label: "Frase sobre el nombre BASURA" },
       { key: "homeTagline", label: "Bajada principal (podés separar líneas)", multiline: true, maxLength: 250 },
+      { key: "homeStrip", label: "Frase en la franja debajo de la portada", maxLength: 100 },
       { key: "manifestoEyebrow", label: "Rótulo del manifiesto" },
       { key: "manifestoText", label: "Manifiesto", multiline: true, maxLength: 2000 },
       { key: "weeklyEyebrow", label: "Rótulo de la selección semanal" },

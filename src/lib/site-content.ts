@@ -5,6 +5,7 @@ export const siteContentSchema = z.object({
   titleFont: titleFontSchema,
   homeOverline: z.string().trim().min(2).max(160),
   homeTagline: z.string().trim().min(2).max(250),
+  homeStrip: z.string().trim().min(2).max(100),
   homeButton: z.string().trim().min(2).max(100),
   manifestoEyebrow: z.string().trim().min(2).max(160),
   manifestoText: z.string().trim().min(5).max(2000),
@@ -46,6 +47,7 @@ export const defaultSiteContent: SiteContent = {
   titleFont: "bebas-neue",
   homeOverline: "PROHIBIDO ARROJAR",
   homeTagline: "Ropa rescatada.\nHistorias que vuelven.",
+  homeStrip: "SIN GÉNERO NI TEMPORADA",
   homeButton: "EXPLORAR EMPARCHADAS",
   manifestoEyebrow: "DECLARACIÓN DE PRINCIPIOS / SIN PERMISO",
   manifestoText:
