@@ -321,7 +321,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .nav-actions button { padding: 9px; font-size: 9px; }
   .hero { min-height: 520px; padding-top: 20px; }
   .hero-kicker span:nth-child(2) { display: none; }
-  .hero-overline { margin-top: 86px; margin-left: 2%; }
+  .hero-overline { margin: 86px 0 12px 2%; transform: none; overflow-wrap: anywhere; }
   .hero-wordmark { font-size: clamp(44px, 13vw, 110px); }
   .hero-bottom { grid-template-columns: 1fr auto; margin-top: 45px; }
   .hero-bottom .button { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; }
