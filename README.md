@@ -111,9 +111,11 @@ Si se quita una foto existente del formulario, su eliminación en Cloudinary se 
 
 Al crear o editar una prenda, elegí su cápsula en el formulario. Podés subir hasta cinco fotos, ordenarlas y quitar o reemplazar las existentes; guardá la prenda para confirmar los cambios. Los títulos y descripciones de ambas cápsulas se editan en “Textos del sitio”.
 
-Para la selección semanal de portada, marcá «Destacar en la selección semanal» en cada prenda y publicala. La selección permanece hasta que el equipo la modifique; no cambia automáticamente. En «Galería» del taller se pueden subir, describir, ordenar y quitar hasta 30 fotos y editar el título y la descripción. Guardar publica los cambios; los archivos quitados se eliminan de Cloudinary después de guardar.
+Para la selección semanal de portada, marcá «Destacar en la selección semanal» en cada prenda y publicala. La selección permanece hasta que el equipo la modifique; no cambia automáticamente. En «Galería» del taller se pueden crear y ordenar hasta 20 apartados, con hasta 30 fotos cada uno. Las fotos existentes se conservan en «Fotos anteriores» y pueden moverse entre apartados. Guardar publica los cambios; los archivos quitados se eliminan de Cloudinary después de guardar. La página muestra las fotos completas y permite ampliarlas.
 
 En «Primer desfile» del taller se administra una galería independiente para la página «BASURA es movimiento»: hasta 30 fotos, su orden, título y descripción general. Las fotos se muestran antes de La Plata Sports, hasta tres por fila; guardá el formulario para publicar los cambios.
+
+En «Descuentos y códigos» del taller se asignan descuentos porcentuales visibles a prendas individuales y se crean códigos activos para las prendas seleccionadas. No se acumulan: se usa el porcentaje más alto aplicable a cada prenda. Los códigos no vencen automáticamente ni tienen límite de usos; se pueden desactivar o eliminar desde el taller. En la bolsa se muestra un total verificado y el servidor vuelve a validar el código, precios y stock antes de abrir WhatsApp.
 
 En “Textos y tipografía” se puede previsualizar y seleccionar una fuente para todos los títulos. La fuente del cuerpo no cambia. Guardar aplica la selección junto con los textos del formulario. Las fuentes disponibles se sirven desde la aplicación; Brunson no está incluida porque su versión de prueba es solo para uso personal y requiere licencia comercial para la tienda.
 

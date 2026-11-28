@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { ProductCard } from "@/components/product-card";
 import type { CatalogProduct } from "@/lib/catalog";
+import { discountedPrice } from "@/lib/discounts";
 
 type CategoryOption = { id: string; name: string };
 
@@ -10,10 +11,12 @@ export function ProductBrowser({
   products,
   categories,
   configured,
+  discounts,
 }: {
   products: CatalogProduct[];
   categories: CategoryOption[];
   configured: boolean;
+  discounts: Record<string, number>;
 }) {
   const [query, setQuery] = useState("");
   const [categoryId, setCategoryId] = useState("all");
@@ -38,16 +41,17 @@ export function ProductBrowser({
       const matchesCategory = categoryId === "all" || product.categoryId === categoryId;
       const matchesSize = size === "all" || product.variants.some((variant) => variant.name === size && variant.stock > 0);
       const matchesAvailability = availability === "all" || (availability === "available" ? totalStock > 0 : totalStock <= 0);
-      const matchesMinPrice = !minPrice || product.priceCents >= Number(minPrice) * 100;
-      const matchesMaxPrice = !maxPrice || product.priceCents <= Number(maxPrice) * 100;
+      const price = discountedPrice(product.priceCents, discounts[product.id] ?? 0);
+      const matchesMinPrice = !minPrice || price >= Number(minPrice) * 100;
+      const matchesMaxPrice = !maxPrice || price <= Number(maxPrice) * 100;
       return matchesQuery && matchesCategory && matchesSize && matchesAvailability && matchesMinPrice && matchesMaxPrice;
     });
 
-    if (sort === "price-asc") result.sort((a, b) => a.priceCents - b.priceCents);
-    if (sort === "price-desc") result.sort((a, b) => b.priceCents - a.priceCents);
+    if (sort === "price-asc") result.sort((a, b) => discountedPrice(a.priceCents, discounts[a.id] ?? 0) - discountedPrice(b.priceCents, discounts[b.id] ?? 0));
+    if (sort === "price-desc") result.sort((a, b) => discountedPrice(b.priceCents, discounts[b.id] ?? 0) - discountedPrice(a.priceCents, discounts[a.id] ?? 0));
     if (sort === "newest") result.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
     return result;
-  }, [products, query, categoryId, size, availability, minPrice, maxPrice, sort]);
+  }, [products, discounts, query, categoryId, size, availability, minPrice, maxPrice, sort]);
 
   return (
     <>
@@ -103,7 +107,7 @@ export function ProductBrowser({
         </div>
       ) : filtered.length ? (
         <div className="product-grid catalog-grid">
-          {filtered.map((product) => <ProductCard key={product.id} product={product} />)}
+          {filtered.map((product) => <ProductCard key={product.id} product={product} discount={discounts[product.id] ?? 0} />)}
         </div>
       ) : (
         <div className="catalog-empty" role="status">

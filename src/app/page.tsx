@@ -4,13 +4,15 @@ import { FeaturedCarousel } from "@/components/featured-carousel";
 import { SportsPhotoStrip } from "@/components/sports-photo-strip";
 import { getPublishedProducts } from "@/lib/catalog";
 import { getSiteContent } from "@/lib/site-content-data";
+import { getDiscounts } from "@/lib/discounts-data";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [products, content] = await Promise.all([
+  const [products, content, discounts] = await Promise.all([
     process.env.DATABASE_URL ? getPublishedProducts() : [],
     getSiteContent(),
+    getDiscounts(),
   ]);
   const featured = products.filter((product) => product.featured);
 
@@ -50,7 +52,7 @@ export default async function Home() {
         {featured.length > 0 ? (
           <FeaturedCarousel>
             {featured.map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard key={product.id} product={product} discount={discounts.automatic.find((entry) => entry.productId === product.id)?.percent ?? 0} />
             ))}
           </FeaturedCarousel>
         ) : (

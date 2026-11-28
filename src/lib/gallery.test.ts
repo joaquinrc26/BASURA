@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultFirstShowGallery, defaultGallery, firstShowGallerySchema, gallerySchema } from "./gallery";
+import { defaultFirstShowGallery, defaultGallery, firstShowGallerySchema, gallerySchema, parseSectionedGallery, sectionedGallerySchema } from "./gallery";
 
 describe("editorial gallery", () => {
   const image = {
@@ -28,5 +28,20 @@ describe("editorial gallery", () => {
     expect(firstShowGallerySchema.safeParse({ ...defaultFirstShowGallery, images: [image] }).success).toBe(false);
     expect(gallerySchema.safeParse({ ...defaultGallery, images: [showImage] }).success).toBe(false);
     expect(firstShowGallerySchema.safeParse({ ...defaultFirstShowGallery, images: [showImage, showImage] }).success).toBe(false);
+  });
+
+  it("preserves old gallery photos and provides the requested sections", () => {
+    const gallery = parseSectionedGallery({ ...defaultGallery, title: "Mi galería", images: [image] });
+    expect(gallery.title).toBe("Mi galería");
+    expect(gallery.sections[0]).toMatchObject({ title: "FOTOS ANTERIORES", images: [image] });
+    expect(gallery.sections.slice(1).map((section) => section.id)).toEqual(["capsula-1", "capsula-2", "desfile"]);
+    expect(sectionedGallerySchema.safeParse(gallery).success).toBe(true);
+    expect(parseSectionedGallery(gallery)).toEqual(gallery);
+  });
+
+  it("rejects repeating an image across sections", () => {
+    const gallery = parseSectionedGallery({ ...defaultGallery, images: [image] });
+    gallery.sections[1].images.push(image);
+    expect(sectionedGallerySchema.safeParse(gallery).success).toBe(false);
   });
 });

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getGallery } from "@/lib/gallery-data";
+import { EditorialGallery } from "@/components/editorial-gallery";
 
 export const metadata: Metadata = { title: "Galería" };
 export const dynamic = "force-dynamic";
@@ -13,17 +14,7 @@ export default async function GalleryPage() {
         <h1>{gallery.title}</h1>
         {gallery.description && <p>{gallery.description}</p>}
       </header>
-      {gallery.images.length ? (
-        <div className="product-grid editorial-gallery">
-          {gallery.images.map((image) => (
-            <figure key={image.publicId}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={image.url} alt={image.alt} loading="lazy" />
-              <figcaption>{image.alt}</figcaption>
-            </figure>
-          ))}
-        </div>
-      ) : <p className="editorial-gallery">Pronto compartiremos fotos acá.</p>}
+      {gallery.sections.length ? <EditorialGallery sections={gallery.sections} /> : <p className="editorial-gallery">Pronto compartiremos fotos acá.</p>}
     </section>
   );
 }

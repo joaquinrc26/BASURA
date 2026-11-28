@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { CatalogProduct } from "@/lib/catalog";
-import { formatPrice } from "@/lib/format";
+import { ProductPrice } from "@/components/product-price";
 import { productPath } from "@/lib/capsules";
 import { availableStock } from "@/lib/stock";
 
-export function ProductCard({ product }: { product: CatalogProduct }) {
+export function ProductCard({ product, discount = 0 }: { product: CatalogProduct; discount?: number }) {
   const image = product.images[0];
   const stock = availableStock(product);
 
@@ -26,7 +26,7 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
         </div>
         <div className="product-meta">
           <p>{product.name}</p>
-          <p className="product-price">{formatPrice(product.priceCents)}</p>
+          <p className="product-price"><ProductPrice priceCents={product.priceCents} percent={discount} /></p>
         </div>
       </Link>
       <p className={`availability ${stock <= 0 ? "sold-out" : ""}`}>

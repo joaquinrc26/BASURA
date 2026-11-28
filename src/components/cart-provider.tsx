@@ -14,6 +14,8 @@ import {
 import { formatPrice } from "@/lib/format";
 import { createWhatsAppOrderUrl } from "@/lib/whatsapp";
 import { getWhatsAppNumber } from "@/lib/social";
+import { checkoutResponseSchema } from "@/lib/checkout";
+import type { z } from "zod";
 
 export type CartItem = {
   productId: string;
@@ -154,8 +156,51 @@ function CartDrawer() {
   const previousFocus = useRef<HTMLElement | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const total = items.reduce((sum, item) => sum + item.unitPriceCents * item.quantity, 0);
+  const [codeInput, setCodeInput] = useState("");
+  const [couponCode, setCouponCode] = useState("");
+  const [quote, setQuote] = useState<{ key: string; data?: z.infer<typeof checkoutResponseSchema>; error?: string } | null>(null);
+  const [quoteAttempt, setQuoteAttempt] = useState(0);
+  const requestKey = JSON.stringify({
+    items: items.map(({ productId, variantId, quantity }) => ({ productId, variantId, quantity })),
+    ...(couponCode ? { couponCode } : {}),
+  });
+  const currentQuote = quote?.key === requestKey ? quote : null;
+  const total = currentQuote?.data?.items.reduce((sum, item) => sum + item.unitPriceCents * item.quantity, 0);
   const whatsappNumber = getWhatsAppNumber();
+
+  useEffect(() => {
+    if (!isOpen || !items.length) return;
+    const controller = new AbortController();
+    async function refreshQuote() {
+      try {
+        const response = await fetch("/api/checkout/validate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: requestKey,
+          signal: controller.signal,
+        });
+        const result: unknown = await response.json();
+        if (!response.ok) {
+          const message = result && typeof result === "object" && "error" in result && typeof result.error === "string"
+            ? result.error : "No se pudo verificar la bolsa.";
+          setQuote({ key: requestKey, error: message });
+          return;
+        }
+        const parsed = checkoutResponseSchema.safeParse(result);
+        if (!parsed.success) {
+          setQuote({ key: requestKey, error: "La respuesta de la bolsa no es válida. Intentá nuevamente." });
+          return;
+        }
+        setQuote({ key: requestKey, data: parsed.data });
+      } catch (quoteError) {
+        if (controller.signal.aborted) return;
+        console.error("Unable to calculate cart prices.", quoteError);
+        setQuote({ key: requestKey, error: "No se pudo verificar la bolsa. Revisá tu conexión." });
+      }
+    }
+    void refreshQuote();
+    return () => controller.abort();
+  }, [isOpen, items.length, requestKey, quoteAttempt]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -202,15 +247,12 @@ function CartDrawer() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: items.map(({ productId, variantId, quantity }) => ({
-            productId,
-            variantId,
-            quantity,
-          })),
+          items: items.map(({ productId, variantId, quantity }) => ({ productId, variantId, quantity })),
+          ...(couponCode ? { couponCode } : {}),
         }),
       });
       const result: unknown = await response.json();
-      if (!response.ok || !result || typeof result !== "object" || !("items" in result)) {
+      if (!response.ok) {
         const message =
           result && typeof result === "object" && "error" in result && typeof result.error === "string"
             ? result.error
@@ -218,21 +260,27 @@ function CartDrawer() {
         setError(message);
         return;
       }
-      const verified = result.items as Array<{
-        name: string;
-        variantName?: string;
-        quantity: number;
-        unitPriceCents: number;
-      }>;
+      const verified = checkoutResponseSchema.safeParse(result);
+      if (!verified.success) {
+        setError("La respuesta de la bolsa no es válida. Intentá nuevamente.");
+        return;
+      }
+      if (JSON.stringify(verified.data) !== JSON.stringify(currentQuote?.data)) {
+        setQuote({ key: requestKey, data: verified.data });
+        setError("Los precios o descuentos cambiaron. Revisá el total y volvé a continuar.");
+        return;
+      }
       const url = createWhatsAppOrderUrl(
         whatsappNumber,
-        verified.map((item) => ({
+        verified.data.items.map((item) => ({
           name: item.name,
           variant: item.variantName,
           quantity: item.quantity,
           unitPriceCents: item.unitPriceCents,
+          discountPercent: item.discountPercent,
         })),
         formatPrice,
+        verified.data.couponCode,
       );
       window.location.assign(url);
     } catch (checkoutError) {
@@ -261,6 +309,7 @@ function CartDrawer() {
             <div className="cart-lines">
               {items.map((item) => {
                 const key = keyOf(item);
+                const verifiedItem = currentQuote?.data?.items.find((entry) => entry.productId === item.productId && entry.variantId === item.variantId);
                 return (
                   <article className="cart-line" key={key}>
                     {item.imageUrl ? (
@@ -270,27 +319,46 @@ function CartDrawer() {
                     <div>
                       <h3>{item.name}</h3>
                       {item.variantName && <p>{item.variantName}</p>}
-                      <p>{formatPrice(item.unitPriceCents)}</p>
+                      <p>{verifiedItem ? <>
+                        {verifiedItem.discountPercent > 0 && <><s>{formatPrice(verifiedItem.originalPriceCents)}</s>{" "}</>}
+                        {formatPrice(verifiedItem.unitPriceCents)}
+                        {verifiedItem.discountPercent > 0 && ` · ${verifiedItem.discountPercent}% OFF`}
+                      </> : currentQuote?.error ? "PRECIO NO VERIFICADO" : "VERIFICANDO PRECIO"}</p>
                       <div className="quantity-control" aria-label={`Cantidad de ${item.name}`}>
-                        <button onClick={() => setQuantity(key, item.quantity - 1)} aria-label="Restar una unidad">−</button>
+                        <button onClick={() => setQuantity(key, item.quantity - 1)} disabled={loading} aria-label="Restar una unidad">−</button>
                         <span>{item.quantity}</span>
                         <button
                           onClick={() => setQuantity(key, item.quantity + 1)}
                           aria-label="Sumar una unidad"
-                          disabled={item.quantity >= item.stock}
+                          disabled={loading || item.quantity >= item.stock}
                         >+</button>
                       </div>
                     </div>
-                    <button className="cart-remove" onClick={() => removeItem(key)}>QUITAR</button>
+                    <button className="cart-remove" disabled={loading} onClick={() => removeItem(key)}>QUITAR</button>
                   </article>
                 );
               })}
             </div>
             <div className="cart-total">
-              <p><span>TOTAL ESTIMADO</span><span>{formatPrice(total)}</span></p>
+              <label className="cart-coupon">CÓDIGO DE DESCUENTO
+                <input className="field-control" value={codeInput} maxLength={30} onChange={(event) => setCodeInput(event.target.value.toUpperCase())} placeholder="Ingresá tu código" />
+              </label>
+              <div className="admin-row-actions">
+                <button type="button" disabled={loading || !codeInput.trim()} onClick={() => {
+                  setError("");
+                  const code = codeInput.trim().toUpperCase();
+                  if (!/^[A-Z0-9-]{2,30}$/.test(code)) { setError("El código debe tener entre 2 y 30 letras, números o guiones."); return; }
+                  setCouponCode(code);
+                }}>APLICAR CÓDIGO</button>
+                {couponCode && <button type="button" disabled={loading} onClick={() => { setCouponCode(""); setCodeInput(""); setError(""); }}>QUITAR CÓDIGO</button>}
+              </div>
+              {couponCode && currentQuote?.data && <p className="coupon-status" role="status">CÓDIGO {couponCode} APLICADO. SE USA EL MEJOR DESCUENTO POR PRENDA.</p>}
+              <p><span>TOTAL ESTIMADO</span><span>{total === undefined ? currentQuote?.error ? "NO DISPONIBLE" : "VERIFICANDO…" : formatPrice(total)}</span></p>
               <p className="whatsapp-note">Disponibilidad, pago y entrega se confirman por WhatsApp.</p>
+              {currentQuote?.error && <p className="cart-error" role="alert">{currentQuote.error}</p>}
+              {currentQuote?.error && <button type="button" className="cart-retry" onClick={() => { setQuote(null); setQuoteAttempt((count) => count + 1); }}>VOLVER A VERIFICAR</button>}
               {error && <p className="cart-error" role="alert">{error}</p>}
-              <button className="button button-ink" onClick={checkout} disabled={loading}>
+              <button className="button button-ink" onClick={checkout} disabled={loading || !currentQuote?.data}>
                 {loading ? "VERIFICANDO…" : "LLEVAR ESTO A WHATSAPP"} <span aria-hidden="true">↗</span>
               </button>
             </div>

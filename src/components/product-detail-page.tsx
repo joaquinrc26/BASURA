@@ -5,8 +5,9 @@ import { redirect } from "next/navigation";
 import { ProductPurchase } from "@/components/product-purchase";
 import { ProductCard } from "@/components/product-card";
 import { ProductGallery } from "@/components/product-gallery";
+import { ProductPrice } from "@/components/product-price";
 import { getProductBySlug, getPublishedProducts } from "@/lib/catalog";
-import { formatPrice } from "@/lib/format";
+import { getDiscounts } from "@/lib/discounts-data";
 import { capsules, isCapsule, productPath, type Capsule } from "@/lib/capsules";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -32,6 +33,7 @@ export async function ProductDetailPage({ params, capsule }: Props & { capsule: 
   if (!product) notFound();
   if (!isCapsule(product.capsule)) throw new Error(`Cápsula desconocida: ${product.capsule}`);
   if (product.capsule !== capsule) redirect(productPath(product.capsule, product.slug));
+  const discounts = await getDiscounts();
 
   const related = product.categoryId
     ? (await getPublishedProducts(product.capsule))
@@ -51,7 +53,7 @@ export async function ProductDetailPage({ params, capsule }: Props & { capsule: 
         <div className="product-info">
           <p className="eyebrow">{product.category?.name ?? "PIEZA RECUPERADA"} / {totalStock === 1 ? "PIEZA ÚNICA" : `${totalStock} DISPONIBLES`}</p>
           <h1>{product.name}</h1>
-          <p className="detail-price">{formatPrice(product.priceCents)}</p>
+          <p className="detail-price"><ProductPrice priceCents={product.priceCents} percent={discounts.automatic.find((entry) => entry.productId === product.id)?.percent ?? 0} /></p>
           <p className="detail-copy">{product.description}</p>
           {product.story && <div className="detail-story"><p className="eyebrow">HISTORIA DE ESTA INTERVENCIÓN</p>{product.story}</div>}
           {product.materials && <p className="detail-copy"><strong>MATERIALES:</strong> {product.materials}</p>}
@@ -73,7 +75,7 @@ export async function ProductDetailPage({ params, capsule }: Props & { capsule: 
       {related.length > 0 && (
         <section className="related-section">
           <div className="section-heading"><h2>OTRAS VIDAS</h2><span className="eyebrow">MISMA CATEGORÍA</span></div>
-          <div className="product-grid">{related.map((item) => <ProductCard key={item.id} product={item} />)}</div>
+          <div className="product-grid">{related.map((item) => <ProductCard key={item.id} product={item} discount={discounts.automatic.find((entry) => entry.productId === item.id)?.percent ?? 0} />)}</div>
         </section>
       )}
     </div>

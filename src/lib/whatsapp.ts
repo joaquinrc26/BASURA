@@ -3,12 +3,14 @@ export type OrderLine = {
   variant?: string;
   quantity: number;
   unitPriceCents: number;
+  discountPercent?: number;
 };
 
 export function createWhatsAppOrderUrl(
   number: string,
   items: OrderLine[],
   formatPrice: (cents: number) => string,
+  couponCode?: string | null,
 ) {
   if (!/^\d{10,15}$/.test(number)) {
     throw new Error("El número de WhatsApp no tiene un formato válido.");
@@ -19,7 +21,8 @@ export function createWhatsAppOrderUrl(
     !Number.isSafeInteger(item.quantity) ||
     item.quantity < 1 ||
     !Number.isSafeInteger(item.unitPriceCents) ||
-    item.unitPriceCents < 0
+    item.unitPriceCents < 0 ||
+    (item.discountPercent !== undefined && (!Number.isInteger(item.discountPercent) || item.discountPercent < 0 || item.discountPercent > 100))
   )) {
     throw new Error("El pedido contiene datos de prenda no válidos.");
   }
@@ -31,13 +34,14 @@ export function createWhatsAppOrderUrl(
   if (!Number.isSafeInteger(total)) throw new Error("El total del pedido supera el límite permitido.");
   const lines = items.flatMap((item) => [
     `- ${item.name}${item.variant ? ` / ${item.variant}` : ""}`,
-    `  Cantidad: ${item.quantity} | Unitario: ${formatPrice(item.unitPriceCents)} | Subtotal: ${formatPrice(item.unitPriceCents * item.quantity)}`,
+    `  Cantidad: ${item.quantity} | Unitario: ${formatPrice(item.unitPriceCents)}${item.discountPercent ? ` (${item.discountPercent}% de descuento)` : ""} | Subtotal: ${formatPrice(item.unitPriceCents * item.quantity)}`,
   ]);
   const message = [
     "Hola, BASURA. Quiero consultar por este pedido:",
     "",
     ...lines,
     "",
+    ...(couponCode ? [`Código ingresado: ${couponCode}`, ""] : []),
     `Total estimado: ${formatPrice(total)}`,
     "",
     "¿Podemos coordinar disponibilidad, pago y entrega?",

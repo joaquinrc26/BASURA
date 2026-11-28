@@ -8,13 +8,16 @@ import { CategoryDeleteButton, ProductDeleteButton } from "@/components/product-
 import { ProductListActions } from "@/components/product-list-actions";
 import { AdminSiteContentForm } from "@/components/admin-site-content-form";
 import { AdminGalleryForm } from "@/components/admin-gallery-form";
+import { AdminGallerySectionsForm } from "@/components/admin-gallery-sections-form";
+import { AdminDiscountsForm } from "@/components/admin-discounts-form";
 import { signOut } from "@/lib/admin-actions";
 import { productDetails } from "@/lib/catalog";
 import { prisma } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { getSiteContent } from "@/lib/site-content-data";
 import { capsules, isCapsule } from "@/lib/capsules";
-import { getGallery } from "@/lib/gallery-data";
+import { getFirstShowGallery, getGallery } from "@/lib/gallery-data";
+import { getDiscounts } from "@/lib/discounts-data";
 
 export const metadata: Metadata = {
   title: "Administración",
@@ -55,13 +58,14 @@ export default async function AdminPage({ searchParams }: Props) {
     return <section className="wrap admin-shell"><div className="admin-error-box">La sesión está activa, pero falta configurar Neon con DATABASE_URL.</div></section>;
   }
 
-  const [{ edit }, products, categories, siteContent, gallery, firstShowGallery] = await Promise.all([
+  const [{ edit }, products, categories, siteContent, gallery, firstShowGallery, discounts] = await Promise.all([
     searchParams,
     prisma.product.findMany({ include: productDetails, orderBy: { updatedAt: "desc" } }),
     prisma.category.findMany({ orderBy: { name: "asc" } }),
     getSiteContent(),
     getGallery(),
-    getGallery("first-show"),
+    getFirstShowGallery(),
+    getDiscounts(),
   ]);
   const selected = edit ? products.find((product) => product.id === edit) ?? null : null;
   const publishedCount = products.filter((product) => product.published).length;
@@ -95,6 +99,7 @@ export default async function AdminPage({ searchParams }: Props) {
           <a href="#site-copy"><strong>04 / TEXTOS Y TIPOGRAFÍA</strong><span>Editar títulos, fuente y descripciones</span></a>
           <a href="#gallery"><strong>05 / GALERÍA</strong><span>Cargar y organizar fotos</span></a>
           <a href="#first-show"><strong>06 / PRIMER DESFILE</strong><span>Editar fotos y descripción</span></a>
+          <a href="#discounts"><strong>07 / DESCUENTOS</strong><span>Ofertas y códigos por prenda</span></a>
         </nav>
 
         <section id="product-form" className="admin-section">
@@ -141,13 +146,18 @@ export default async function AdminPage({ searchParams }: Props) {
         <section className="admin-list" id="gallery">
           <p className="eyebrow">ARCHIVO VISUAL / SIN TOCAR EL CÓDIGO</p>
           <h2>GALERÍA DE FOTOS.</h2>
-          <AdminGalleryForm gallery={gallery} />
+          <AdminGallerySectionsForm gallery={gallery} />
         </section>
         <section className="admin-list" id="first-show">
           <p className="eyebrow">EL MOVIMIENTO / HISTORIA</p>
           <h2>PRIMER DESFILE.</h2>
           <p className="admin-hint">Editá el título, las fotos y la descripción que aparecen antes de La Plata Sports.</p>
           <AdminGalleryForm gallery={firstShowGallery} kind="first-show" />
+        </section>
+        <section className="admin-list" id="discounts">
+          <p className="eyebrow">PROMOCIONES / PRENDAS SELECCIONADAS</p>
+          <h2>DESCUENTOS Y CÓDIGOS.</h2>
+          <AdminDiscountsForm discounts={discounts} products={products.map(({ id, name, published }) => ({ id, name, published }))} />
         </section>
         <p className="admin-hint">Los pedidos se coordinan por WhatsApp. Este panel no procesa pagos ni reserva stock.</p>
         <Link href="/" className="text-link">VOLVER A LA TIENDA ↗</Link>

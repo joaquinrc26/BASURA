@@ -31,4 +31,13 @@ describe("createWhatsAppOrderUrl", () => {
     expect(() => createWhatsAppOrderUrl("5492215487930", [{ name: "Prenda", quantity: 0, unitPriceCents: 100 }], formatter)).toThrow(/datos/);
     expect(() => createWhatsAppOrderUrl("5492215487930", [{ name: "Prenda", quantity: 1, unitPriceCents: -1 }], formatter)).toThrow(/datos/);
   });
+
+  it("includes the verified discount and coupon in the WhatsApp message", () => {
+    const url = new URL(createWhatsAppOrderUrl("5492215487930", [
+      { name: "Prenda", quantity: 1, unitPriceCents: 800, discountPercent: 20 },
+    ], formatter, "BASURA20"));
+    expect(url.searchParams.get("text")).toContain("20% de descuento");
+    expect(url.searchParams.get("text")).toContain("Código ingresado: BASURA20");
+    expect(url.searchParams.get("text")).toContain("Total estimado: $8.00");
+  });
 });

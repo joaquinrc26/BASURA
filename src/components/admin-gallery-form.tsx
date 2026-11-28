@@ -1,14 +1,14 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { saveFirstShowGallery, saveGallery, type AdminState } from "@/lib/admin-actions";
+import { saveFirstShowGallery, type AdminState } from "@/lib/admin-actions";
 import type { Gallery } from "@/lib/gallery";
 
 type ImageDraft = Gallery["images"][number];
 const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
 
-export function AdminGalleryForm({ gallery, kind = "gallery" }: { gallery: Gallery; kind?: "gallery" | "first-show" }) {
-  const [state, action, pending] = useActionState(kind === "first-show" ? saveFirstShowGallery : saveGallery, {} satisfies AdminState);
+export function AdminGalleryForm({ gallery, kind }: { gallery: Gallery; kind: "first-show" }) {
+  const [state, action, pending] = useActionState(saveFirstShowGallery, {} satisfies AdminState);
   const [images, setImages] = useState<ImageDraft[]>(gallery.images);
   const [title, setTitle] = useState(gallery.title);
   const [description, setDescription] = useState(gallery.description);

@@ -109,6 +109,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .text-link { display: inline-block; font-size: 11px; font-weight: 700; }
 .product-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .product-card { min-width: 0; }
+.discount-label { color: var(--red); }
 .product-image-wrap { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 5; border: 1px solid var(--ink); background: #d9d2c6; }
 .product-image { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
 .product-card:hover .product-image { transform: scale(1.03); }
@@ -159,9 +160,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .field-control { width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); }
 .catalog-status { margin: 25px 0; font: 700 12px var(--mono); }
 .catalog-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 90px; }
-.editorial-gallery { padding-block: 35px 90px; }
+.gallery-public-section { padding-block: 35px; border-bottom: 1px solid var(--line); }
+.gallery-public-section:last-of-type { margin-bottom: 60px; }
+.gallery-public-section h2 { font: 900 clamp(32px, 5vw, 55px)/1 var(--display); margin: 0 0 20px; }
+.editorial-gallery { padding-block: 0 20px; }
 .editorial-gallery figure { margin: 0; border: 1px solid var(--ink); }
-.editorial-gallery img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; }
+.editorial-gallery-zoom { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+.editorial-gallery img { width: 100%; height: auto; display: block; }
 .editorial-gallery figcaption { padding: 10px; font: 11px/1.5 var(--mono); }
 .catalog-empty { padding: 35px; border: 1px solid var(--ink); }
 .catalog-empty h2 { font: 900 42px/.9 var(--display); }
@@ -212,7 +217,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .cart-head { display: flex; justify-content: space-between; align-items: start; border-bottom: 1px solid var(--ink); padding-bottom: 17px; }
 .cart-head h2 { margin: 0; font: 900 42px/.85 var(--display); }
 .cart-close { border: 1px solid var(--ink); background: transparent; padding: 8px 12px; cursor: pointer; }
-.cart-lines { flex: 1; overflow-y: auto; }
+.cart-lines { flex: 1; min-height: 0; overflow-y: auto; }
 .cart-line { display: grid; grid-template-columns: 72px 1fr auto; gap: 13px; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .cart-thumb { width: 72px; height: 86px; border: 1px solid var(--ink); object-fit: cover; background: #d9d2c6; }
 .cart-line h3 { margin: 0 0 6px; font: 700 13px var(--mono); }
@@ -221,7 +226,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .quantity-control button { width: 32px; height: 32px; border: 0; background: transparent; cursor: pointer; }
 .quantity-control span { min-width: 28px; font: 12px var(--mono); text-align: center; }
 .cart-remove { border: 0; background: transparent; color: var(--red); text-decoration: underline; cursor: pointer; font: 10px var(--mono); }
-.cart-total { padding-block: 18px; border-top: 1px solid var(--ink); }
+.cart-total { padding-block: 18px; border-top: 1px solid var(--ink); max-height: 65%; overflow-y: auto; }
+.cart-retry { padding: 8px; border: 1px solid var(--ink); background: transparent; cursor: pointer; font: 10px var(--mono); }
+.cart-coupon { display: grid; gap: 6px; margin-bottom: 8px; font: 700 11px var(--mono); }
+.cart-total .admin-row-actions { margin-bottom: 12px; }
+.cart-total .coupon-status { display: block; margin: 8px 0; font: 10px/1.5 var(--mono); }
 .cart-total p { display: flex; justify-content: space-between; margin: 0; font: 700 13px var(--mono); }
 .cart-error { color: #a21d0e; font: 12px/1.5 var(--mono); }
 .cart-empty { margin-block: auto; text-align: center; font: 900 28px var(--display); }
@@ -253,6 +262,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .admin-error { color: #a21d0e; }
 .admin-success { color: #17661a; }
 .upload-list { display: grid; gap: 8px; }
+.gallery-section-editor { display: grid; gap: 14px; padding: 15px; border: 1px solid var(--ink); min-width: 0; }
+.gallery-section-image { display: grid; gap: 6px; }
+.discount-product-list { display: grid; gap: 10px; }
 .upload-row { display: grid; grid-template-columns: 65px 1fr auto auto auto; gap: 8px; align-items: center; border: 1px solid var(--line); padding: 7px; }
 .upload-row img { width: 65px; height: 75px; object-fit: cover; }
 .upload-row input { min-height: 38px; }

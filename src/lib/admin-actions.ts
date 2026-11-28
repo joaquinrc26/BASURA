@@ -11,8 +11,9 @@ import { prisma } from "@/lib/db";
 import { slugify } from "@/lib/format";
 import { deleteCloudinaryImages } from "@/lib/cloudinary";
 import { siteContentSchema } from "@/lib/site-content";
-import { firstShowGallerySchema, gallerySchema } from "@/lib/gallery";
-import { getGallery } from "@/lib/gallery-data";
+import { firstShowGallerySchema, sectionedGallerySchema } from "@/lib/gallery";
+import { getFirstShowGallery, getGallery } from "@/lib/gallery-data";
+import { discountsSchema } from "@/lib/discounts";
 
 export type LoginState = { error?: string };
 export type AdminState = {
@@ -334,14 +335,45 @@ export async function saveSiteContent(_: AdminState, formData: FormData): Promis
 }
 
 export async function saveGallery(_: AdminState, formData: FormData): Promise<AdminState> {
-  return saveEditorialGallery("gallery", formData);
+  await requireAdmin();
+  let value: unknown;
+  try {
+    value = JSON.parse(formString(formData, "gallery")) as unknown;
+  } catch {
+    return { error: "No se pudo leer la galería. Revisá el formulario." };
+  }
+  const parsed = sectionedGallerySchema.safeParse(value);
+  if (!parsed.success) return { error: "Revisá los títulos, apartados y fotos de la galería." };
+  const images = parsed.data.sections.flatMap((section) => section.images);
+  if (!images.every(({ url }) => isCloudinaryImageUrl(url))) {
+    return { error: "Las fotos deben pertenecer a la cuenta de Cloudinary configurada." };
+  }
+  let previousIds: string[];
+  try {
+    previousIds = (await getGallery()).sections.flatMap((section) => section.images.map((image) => image.publicId));
+    await prisma.siteContent.upsert({
+      where: { id: "gallery" },
+      create: { id: "gallery", content: parsed.data },
+      update: { content: parsed.data },
+    });
+  } catch (error) {
+    console.error("Unable to save the gallery.", error);
+    return { error: "No se pudo guardar la galería. Revisá la conexión e intentá nuevamente." };
+  }
+  const savedImageIds = images.map((image) => image.publicId);
+  let warning: string | undefined;
+  try {
+    await deleteCloudinaryImages(previousIds.filter((id) => !savedImageIds.includes(id)));
+  } catch (error) {
+    console.error("Gallery saved, but removed images could not be deleted.", error);
+    warning = "La galería se guardó, pero algunas fotos anteriores no pudieron eliminarse de Cloudinary.";
+  }
+  revalidatePath("/galeria");
+  revalidatePath("/admin");
+  return { success: "Galería guardada.", warning, savedImageIds };
 }
 
 export async function saveFirstShowGallery(_: AdminState, formData: FormData): Promise<AdminState> {
-  return saveEditorialGallery("first-show", formData);
-}
-
-async function saveEditorialGallery(kind: "gallery" | "first-show", formData: FormData): Promise<AdminState> {
   await requireAdmin();
   let images: unknown;
   try {
@@ -349,24 +381,20 @@ async function saveEditorialGallery(kind: "gallery" | "first-show", formData: Fo
   } catch {
     return { error: "No se pudieron leer las fotos. Revisá el formulario." };
   }
-  const parsed = (kind === "first-show" ? firstShowGallerySchema : gallerySchema).safeParse({
+  const parsed = firstShowGallerySchema.safeParse({
     title: formString(formData, "title"),
     description: formString(formData, "description"),
     images,
   });
   if (!parsed.success) return { error: "Revisá el título, las fotos y sus descripciones." };
-  if (parsed.data.images.some(({ url }) => {
-    const imageUrl = new URL(url);
-    return imageUrl.protocol !== "https:" || imageUrl.hostname !== "res.cloudinary.com" ||
-      !imageUrl.pathname.startsWith(`/${process.env.CLOUDINARY_CLOUD_NAME}/image/upload/`);
-  })) return { error: "Las fotos deben pertenecer a la cuenta de Cloudinary configurada." };
+  if (!parsed.data.images.every(({ url }) => isCloudinaryImageUrl(url))) return { error: "Las fotos deben pertenecer a la cuenta de Cloudinary configurada." };
 
   let previousIds: string[];
   try {
-    previousIds = (await getGallery(kind)).images.map((image) => image.publicId);
+    previousIds = (await getFirstShowGallery()).images.map((image) => image.publicId);
     await prisma.siteContent.upsert({
-      where: { id: kind },
-      create: { id: kind, content: parsed.data },
+      where: { id: "first-show" },
+      create: { id: "first-show", content: parsed.data },
       update: { content: parsed.data },
     });
   } catch (error) {
@@ -382,9 +410,46 @@ async function saveEditorialGallery(kind: "gallery" | "first-show", formData: Fo
     console.error("Gallery saved, but removed images could not be deleted.", error);
     warning = "La galería se guardó, pero algunas fotos anteriores no pudieron eliminarse de Cloudinary.";
   }
-  revalidatePath(kind === "first-show" ? "/basura-es-movimiento" : "/galeria");
+  revalidatePath("/basura-es-movimiento");
   revalidatePath("/admin");
   return { success: "Galería guardada.", warning, savedImageIds };
+}
+
+function isCloudinaryImageUrl(url: string) {
+  const imageUrl = new URL(url);
+  return imageUrl.protocol === "https:" && imageUrl.hostname === "res.cloudinary.com" &&
+    imageUrl.pathname.startsWith(`/${process.env.CLOUDINARY_CLOUD_NAME}/image/upload/`);
+}
+
+export async function saveDiscounts(_: AdminState, formData: FormData): Promise<AdminState> {
+  await requireAdmin();
+  let value: unknown;
+  try {
+    value = JSON.parse(formString(formData, "discounts")) as unknown;
+  } catch {
+    return { error: "No se pudieron leer los descuentos." };
+  }
+  const parsed = discountsSchema.safeParse(value);
+  if (!parsed.success) return { error: "Revisá los porcentajes, códigos y prendas. Los códigos no pueden repetirse y deben tener entre 2 y 30 letras, números o guiones." };
+  try {
+    const ids = new Set([
+      ...parsed.data.automatic.map((entry) => entry.productId),
+      ...parsed.data.coupons.flatMap((coupon) => coupon.productIds),
+    ]);
+    const count = await prisma.product.count({ where: { id: { in: [...ids] } } });
+    if (count !== ids.size) return { error: "Una de las prendas seleccionadas ya no existe. Actualizá la página." };
+    await prisma.siteContent.upsert({
+      where: { id: "discounts" },
+      create: { id: "discounts", content: parsed.data },
+      update: { content: parsed.data },
+    });
+  } catch (error) {
+    console.error("Unable to save discounts.", error);
+    return { error: "No se pudieron guardar los descuentos. Intentá nuevamente." };
+  }
+  for (const path of ["/", "/admin", "/emparchadas", "/prohibido-arrojar-basura"]) revalidatePath(path);
+  revalidatePath("/", "layout");
+  return { success: "Descuentos guardados." };
 }
 
 export async function deleteCategory(formData: FormData) {

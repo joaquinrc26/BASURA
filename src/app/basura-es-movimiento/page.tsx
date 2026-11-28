@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getInstagramUrl, getWhatsAppContactUrl } from "@/lib/social";
 import { SportsPhotoStrip } from "@/components/sports-photo-strip";
 import { getSiteContent } from "@/lib/site-content-data";
-import { getGallery } from "@/lib/gallery-data";
+import { getFirstShowGallery } from "@/lib/gallery-data";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default async function MovementPage() {
   const instagramUrl = getInstagramUrl();
   const whatsappUrl = getWhatsAppContactUrl("Hola, BASURA. Quiero conocer más del movimiento.");
-  const [content, firstShow] = await Promise.all([getSiteContent(), getGallery("first-show")]);
+  const [content, firstShow] = await Promise.all([getSiteContent(), getFirstShowGallery()]);
   return (
     <article className="wrap editorial-page">
       <p className="eyebrow">{content.movementEyebrow}</p>

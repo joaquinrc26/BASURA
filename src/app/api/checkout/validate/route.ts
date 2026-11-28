@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
+import { getDiscounts } from "@/lib/discounts-data";
+import { couponError, discountedPrice, effectiveDiscount } from "@/lib/discounts";
 
 const requestSchema = z.object({
   items: z.array(z.object({
@@ -8,6 +10,7 @@ const requestSchema = z.object({
     variantId: z.string().min(1).nullable(),
     quantity: z.number().int().min(1).max(99),
   })).min(1).max(50),
+  couponCode: z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{2,30}$/).optional(),
 });
 
 export async function POST(request: Request) {
@@ -33,10 +36,15 @@ export async function POST(request: Request) {
   }
 
   try {
-    const products = await prisma.product.findMany({
+    const [products, discounts] = await Promise.all([prisma.product.findMany({
       where: { id: { in: parsed.data.items.map((item) => item.productId) }, published: true },
       include: { variants: true },
-    });
+    }), getDiscounts()]);
+    const couponCode = parsed.data.couponCode;
+    if (couponCode) {
+      const error = couponError(discounts, couponCode, parsed.data.items.map((item) => item.productId));
+      if (error) return NextResponse.json({ error }, { status: 400 });
+    }
     const productsById = new Map(products.map((product) => [product.id, product]));
     const verifiedItems = [];
     for (const item of parsed.data.items) {
@@ -62,15 +70,20 @@ export async function POST(request: Request) {
         }, { status: 409 });
       }
 
+      const discountPercent = effectiveDiscount(discounts, product.id, couponCode);
       verifiedItems.push({
+        productId: product.id,
+        variantId: item.variantId,
         name: product.name,
         variantName: variant?.name,
         quantity: item.quantity,
-        unitPriceCents: product.priceCents,
+        originalPriceCents: product.priceCents,
+        unitPriceCents: discountedPrice(product.priceCents, discountPercent),
+        discountPercent,
       });
     }
 
-    return NextResponse.json({ items: verifiedItems }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ items: verifiedItems, couponCode: couponCode ?? null }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Unable to verify the WhatsApp cart.", error);
     return NextResponse.json({ error: "No se pudo verificar el carrito. Intentá más tarde." }, { status: 503 });
